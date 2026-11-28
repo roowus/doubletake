@@ -144,6 +144,10 @@ filler-only caption track. M3 acceptance is complete.
   Login. Per-screen specs under `design-system/doubletake/pages/`.
 - ✅ `design-lab/` retired; the fixture-served build plus the Playwright suite is how a change is
   looked at.
+- ✅ Contrast swept over nine routes in both themes. It found three failures, all on paper chat
+  chips, and fixed them by splitting colour into a fill (`--ok/--warn/--err`) and an ink
+  (`--ok-ink/-warn-ink/-err-ink`) rather than darkening the fills that dots and charts use.
+  Re-swept: no low-contrast text runs left.
 - Acceptance: `pnpm check` and `python3 scripts/check-links.py` green, `audit:mobile` reports zero
   findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
   typeface or preview harness left in the tree.
