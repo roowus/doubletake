@@ -55,9 +55,9 @@ export function Library() {
           <span className="todo-row-title">To do</span>
           <span className="todo-row-hint">
             {todos === null
-              ? 'Places to visit, tools to try, tasks you saved from answers.'
+              ? 'Things you saved from answers.'
               : todos.length === 0
-                ? 'Nothing saved yet. Use the bookmark on any answer.'
+                ? 'Bookmark any answer to keep it.'
                 : todos
                     .slice(0, 3)
                     .map((t) => t.title)

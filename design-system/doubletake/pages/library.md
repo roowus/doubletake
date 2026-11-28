@@ -8,7 +8,10 @@ Overrides [MASTER](../MASTER.md) for browsing what the answers have produced.
 **Hub, top to bottom** (ADR 0034).
 0. `h1.page-title` **Library**, then one muted `.lede` line saying how the page is sorted.
 1. **To do** row — the owner's saved list, see [todo](todo.md). A full-width row with the
-   open count and a hint of the first titles, opening `/todo`.
+   open count and a hint of the first titles, opening `/todo`. The hint is one clipped line, so
+   the empty line is short enough to survive 320 px intact: **Bookmark any answer to keep it.**
+   (It used to say "Nothing saved yet. Use the bookmark on any answer." and rendered as
+   "…Use the bookmark on an…" on every phone.)
 2. **Two doors**, `.hub-card` each (glyph, title, one line, chevron), in a `.hub` grid that is
    one column below 720 px and two above: **Things** → `/library/things`, **Collections** →
    `/library/collections`. The hub makes no count requests beyond To do; the sub-pages own theirs.
