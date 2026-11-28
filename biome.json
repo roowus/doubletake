@@ -14,8 +14,7 @@
       "!apps/mobile/ios",
       "!workers",
       "!apps/server/drizzle/meta",
-      "!apps/server/drizzle-pg/meta",
-      "!design-lab"
+      "!apps/server/drizzle-pg/meta"
     ]
   },
   "formatter": {

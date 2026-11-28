@@ -133,6 +133,21 @@ filler-only caption track. M3 acceptance is complete.
 - ✅ Re-export on edit; frontmatter stable (tags slugified + sorted), entities as frontmatter
   arrays (`places:`, `recipes:`, `products:`, `tools:`, `people:`).
 
+## M7 — Soft Paper, every screen (ADR 0034) — done 2026-11-28
+
+- ✅ Tokens, one typeface (Figtree for UI and prose, JetBrains Mono for meta) and the margin rail
+  removed; `scripts/check-tokens.mjs` and the mobile audit stay green through the change.
+- ✅ The answer page rebuilt: source line, title, prose with `[[n]]` evidence marks, a printed
+  Claims report and Sources report, one detail row into a Sheet for Things and runs.
+- ✅ Every other screen on the same scale: Inbox, Library as a hub with Things and Collections,
+  To do, entity views, map, Map of everything, Compose, Settings and its sections, Welcome and
+  Login. Per-screen specs under `design-system/doubletake/pages/`.
+- ✅ `design-lab/` retired; the fixture-served build plus the Playwright suite is how a change is
+  looked at.
+- Acceptance: `pnpm check` and `python3 scripts/check-links.py` green, `audit:mobile` reports zero
+  findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
+  typeface or preview harness left in the tree.
+
 ## Later (not scheduled)
 
 ~~Telegram and ntfy notification channels~~ (done 2026-09-04, [ADR 0019](adr/0019-owner-notification-channels.md)) · ~~iOS share extension~~ (done 2026-09-04, photo/video upload 2026-09-06, simulator-verified, [ADR 0027](adr/0027-ios-share-extension.md); **unverified** on a device) · ~~tailscale multi-device

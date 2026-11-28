@@ -100,7 +100,6 @@ workers/media     Python 3.12 (uv): download, transcribe, OCR, frames, comments
 docs/             this file, adr/, guides
 design-system/    doubletake/MASTER.md: PWA experience principles, tokens, component rules;
                   doubletake/tokens.json: generated mirror of the stylesheet tokens
-design-lab/       scratch preview page for choosing a direction (not built, not shipped)
 scripts/          doctor.sh, dev.sh, install-service.sh, check-links.py, check-tokens.mjs
 ```
 
@@ -328,10 +327,9 @@ JS-set offsets are allow-listed by prefix), on `index.html`'s `theme-color` meta
 `design-system/doubletake/tokens.json`. That file is generated (`node
 scripts/check-tokens.mjs --write`), never edited: it mirrors every token in both themes for
 tooling. A literal that must exist carries a `tokens-lint-ignore` comment with its reason, or
-sits inside a `tokens-lint-ignore-start` / `-end` region. `design-lab/index.html` is a scratch
-preview page (three candidate directions, a typeface switcher, a compare view) served with
-`python3 -m http.server 8099` from `design-lab/`; it is excluded from biome, is not built and
-is not a second design system.
+sits inside a `tokens-lint-ignore-start` / `-end` region. There is no separate preview harness
+any more: the built app served by `e2e/fixture-server.mjs` is what a change is looked at in, and
+the Playwright suite below is what pins it (ADR 0034 retired `design-lab/`).
 
 **Visual regression** (`apps/web/e2e/`, `pnpm --filter @doubletake/web e2e`): Playwright
 (`@playwright/test`, `playwright.config.ts`) starts `e2e/fixture-server.mjs`, a dependency-free
