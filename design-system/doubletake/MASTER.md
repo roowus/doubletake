@@ -60,7 +60,8 @@ host · date, plus the item's thumbnail when it has one), then the title, then t
 backs the prose is printed directly underneath as two reports:
 
 - **Claims** — one row per checkable claim: its number, the claim, a verdict chip
-  (`--ok` / `--warn` / `--err` / muted), and a mono line naming where that claim came from, or
+  (tint from `--ok` / `--warn` / `--err`, word from the matching `-ink` step, or muted), and a
+  mono line naming where that claim came from, or
   `no source found`. Any verdict other than `true` carries one line saying why.
 - **Sources** — the distinct URLs the claims cite, each with its host and the claim numbers
   that point at it.
@@ -231,7 +232,7 @@ welcome page, 52 px at desktop). Never inline the mark in `Icon.tsx` or copy it 
 - **Sheet** (`components/Sheet.tsx`, Base UI Dialog) — bottom sheet on phones (slides up,
   `--radius-lg` top corners, drag handle), centred dialog from 768 px.
 - **Menu** (`components/Menu.tsx`, Base UI Menu) — `--surface`, `--shadow-md`, items 44 px,
-  destructive item in `--err`; Escape and outside click close.
+  destructive item in `--err-ink`; Escape and outside click close.
 - **Confirm** (`components/Confirm.tsx`) — Base UI Dialog for every destructive action
   (revoke, disconnect, delete) naming the object in the title.
 - **Tabs** (`AnswerTabs.tsx`, Base UI Tabs) — the detail Sheet's three panels (**Things**,

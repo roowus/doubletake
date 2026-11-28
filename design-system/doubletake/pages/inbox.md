@@ -32,7 +32,7 @@ bottom; Reset is a ghost. Tag and collection filters go to the server, platform 
 client-side.
 
 **States.** Loading = `ListSkeleton`; a running chat shows "Researching…" in the meta line
-and its row updates live (`useLive`); a failed run shows the reason in `--err`.
+and its row updates live (`useLive`); a failed run shows the reason in `--err-ink`.
 
 **Do not.** Put collections or entity kinds back on this page (they live in Library); show
 more than one line of meta; use a FAB (Add is a tab); give the search field a shadow or put a

@@ -23,7 +23,7 @@ list rather than a stack of cards. Groups and sections:
 **Rows** (`.srow`): 52 px min, label at `--text-md` weight 500, hint under it at
 `--text-sm` in `--text-muted`, the whole row is the target (link, button or control), and a
 `:focus-visible` row draws its ring inset so the card's corners are not clipped. Destructive
-rows sit in `--err` and always go through a Confirm dialog. Toggles are Base UI Switch with
+rows sit in `--err-ink` and always go through a Confirm dialog. Toggles are Base UI Switch with
 the row label as the click target. Section pages (`parts.tsx` `SettingsPage`) use the same
 `page-head` as every other page: a 44 px `.icon-link` back arrow and `h1.page-title`, then an
 optional intro as `.help.lede` (prose size, muted). Stat rows (cap, spend) use mono numerals.

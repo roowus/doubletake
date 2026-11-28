@@ -438,7 +438,8 @@ data, not client-side guessing**: the prompt tells the brain to write the claim'
 index in double square brackets (`[[2]]`), and `Markdown.tsx` turns each mark into a `<sup
 class="mark">` that links to `#claim-n`; a trailing literal `Sources: …` paragraph is dropped
 because the report owns it. Under the prose the **claims report** prints every claim with its
-verdict chip (`--ok/--warn/--err`), the hosts it was checked against, and — for any verdict
+verdict chip (`--ok/--warn/--err` for the tint, `--ok-ink/--warn-ink/--err-ink` for the word,
+[ADR 0034](adr/0034-soft-paper-and-one-typeface.md)), the hosts it was checked against, and — for any verdict
 that is not plainly true — the one-line `reason` the brain gives; the **sources report**
 prints each distinct cited URL once with the claim numbers that cite it. The brain is
 instructed to be blunt: state the refutation in its own sentence, keep the claim with
