@@ -112,7 +112,7 @@ a neutral black shadow over a warm surface reads grey.
 | `--on-accent` | `#ffffff` (6.0:1) | `#2a1008` (6.5:1) | text on accent |
 | `--accent-text` | `#9c3d25` (6.2:1) | `#f2a984` (9.0:1) | links, accent text on surfaces |
 | `--accent-soft` | accent @ 11% | accent @ 16% | pressed chips, selected rows |
-| `--accent-2` | `#7d5a10` ochre | `#e2b53c` | **tag chips only**, never buttons |
+| `--accent-2` | `#7d5a10` ochre | `#e2b53c` | tags on the answer page, entity nodes in the graph — never buttons |
 | `--ok` / `--warn` / `--err` | `#2f7a3d` / `#9a6a00` / `#b3261e` | `#6ccf7b` / `#e2b53c` / `#ff7b6e` | claim verdicts, run status, destructive |
 | `--focus` | `= --accent` | `= --accent` | focus ring — the ring only, never a radius |
 | `--scrim` | `rgba(28,27,24,.45)` | `rgba(0,0,0,.6)` | behind sheets and menus |
@@ -209,9 +209,13 @@ welcome page, 52 px at desktop). Never inline the mark in `Icon.tsx` or copy it 
   labels ("Research", "Save note", "Pair phone"). Variants `primary` (accent fill), `ghost`,
   `danger`; `small` is 36 px for secondary actions inside cards. Icon-only buttons are 44×44
   with an `aria-label`. Pressed scales to .98 over `--dur-fast`.
-- **Chips** — 36 px, `white-space: nowrap`; filter chips are `--radius-sm` with
-  `aria-pressed`; **tag chips** are the only pills and use `--accent-2` (ochre), never the
-  primary accent — a tag and a primary button must never read as the same ink.
+- **Chips** — 40 px, `white-space: nowrap`, `--radius-sm`, `--surface` with a hairline and the
+  soft shadow, a 2 px lift on hover; selected is the accent wash with `--accent-text` and
+  `aria-pressed` (or `.on`). Inside the filter sheet they drop the shadow and go pill-shaped so a
+  facet row reads as toggles rather than as cards. **Tags** are not chips: `.tag` is a 22 px
+  pill in mono, non-interactive unless it opens the tag editor, and it is the only thing that
+  uses the accent wash at that size — a tag and a primary button must never read as the same
+  ink.
 - **Inputs** — 44 px (textarea min 96 px), `--surface-2`, 1 px `--border-strong` on focus a
   2 px `--focus` ring; visible `<label>`, helper and error text under the field via
   `aria-describedby`.
@@ -225,8 +229,10 @@ welcome page, 52 px at desktop). Never inline the mark in `Icon.tsx` or copy it 
   destructive item in `--err`; Escape and outside click close.
 - **Confirm** (`components/Confirm.tsx`) — Base UI Dialog for every destructive action
   (revoke, disconnect, delete) naming the object in the title.
-- **Tabs** (`AnswerTabs.tsx`, Base UI Tabs) — segmented control under the answer; the active
-  tab is underlined in the accent, counts in mono.
+- **Tabs** (`AnswerTabs.tsx`, Base UI Tabs) — the detail Sheet's three panels (**Things**,
+  **Sources**, **Run**), reached from the answer's one detail row rather than sitting under the
+  prose; the active tab is underlined in the accent, counts in mono. Claims and Sources as
+  reports are not tabs: they print under the answer (ADR 0034).
 - **Toast** (`components/Toast.tsx`) — transient successes only, one viewport in the shell,
   dismissable, auto-hides.
 - **Skeleton** (`components/Skeleton.tsx`) — shimmering rows in an `aria-busy` region with a

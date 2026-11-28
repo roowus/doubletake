@@ -18,8 +18,10 @@ three open titles joined with " · "), the open count as a `count-badge`, a chev
 rule: the only coloured marks in the app are the answer's evidence marks (ADR 0034).
 
 **List page, top to bottom.**
-1. Header: back to Library, "To do" with the open count, a **Task** ghost button that unfolds
-   the task form in a card.
+1. Header: back to Library, `h1.page-title` "To do" with the open count as a `.count-badge`
+   inside the heading, and a **Task** ghost button on the right that unfolds the task form in a
+   card. The heading is the same 27 px / 700 as every other page; the count sits on its
+   baseline and is small mono, not part of the name.
 2. Open entries, newest first, in one `.todos` card: tick button (`aria-pressed`, `square` /
    `check-square`, optimistic), body with the kind glyph and the title (an external link when
    the thing has a URL), the note in the prose face italic plus the attributes that matter
@@ -28,8 +30,11 @@ rule: the only coloured marks in the app are the answer's evidence marks (ADR 00
 3. **Done** folds under a `button.ghost.fold` with the count; done rows strike the title and
    go muted, the tick untoggles.
 
-Empty state: "Nothing saved yet. Use the bookmark on any answer, or add a task." When
-everything is ticked: "All done. Nice."
+**Empty state.** The shared `.card quiet empty` block, like the Inbox and the Things pages: the
+check-square glyph, a bold "Nothing on the list yet" and one sentence saying where entries come
+from (the bookmark on an answer, or the **Task** button at the top of this page). A bare
+paragraph of prose was the older treatment and read as a page lede rather than as an empty
+list. When everything is ticked: "All done. Nice."
 
 **Do not.** Add due dates, priorities or drag ordering; open a dialog to save a thing; move
 the list into its own tab; show a done entry above an open one.

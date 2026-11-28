@@ -246,7 +246,7 @@ export function Todo() {
         <Link to="/library" className="icon-link" aria-label="Back to Library">
           <Icon name="arrow-left" />
         </Link>
-        <h1>
+        <h1 className="page-title">
           To do
           {todos && open.length > 0 && <span className="count-badge">{open.length}</span>}
         </h1>
@@ -300,10 +300,14 @@ export function Todo() {
       {!todos ? (
         <ListSkeleton rows={4} label="Loading your list" />
       ) : open.length === 0 && done.length === 0 ? (
-        <p className="muted empty-note">
-          Nothing saved yet. On any answer, use the bookmark next to a place, product or tool, or
-          add a task from the page menu.
-        </p>
+        <div className="card quiet empty">
+          <Icon name="check-square" className="icon-lg" />
+          <strong>Nothing on the list yet</strong>
+          <span>
+            On any answer, use the bookmark next to a place, product or tool, or add a task from the
+            top of this page.
+          </span>
+        </div>
       ) : (
         <>
           {open.length === 0 ? (

@@ -307,7 +307,9 @@ the viewport mounted once in the shell, dismissable, auto-hiding), while errors 
 where the action happened** as `.banner.error` or the settings `Note` with `role="alert"` and
 keep the user's input; loading states are `components/Skeleton.tsx` (`ListSkeleton`, shimmering
 rows with an `aria-busy` region and a visually hidden label, used by the inbox, library, entity
-and chat lists) rather than spinners; empty states are one line that says what to do next; chips
+and chat lists) rather than spinners; empty states are the shared `.card quiet empty` block (one
+glyph, a bold headline, one sentence saying what fills it and how) rather than a bare paragraph,
+so an empty Inbox, To do list, entity kind or graph all read the same way; chips
 never wrap mid-word and use `aria-pressed` / `aria-current` for state; motion respects
 `prefers-reduced-motion`. Fonts are bundled, never fetched from a CDN: `src/fonts.css` declares
 the latin subsets of Figtree and JetBrains Mono from `@fontsource-variable` (one family for both
@@ -466,8 +468,9 @@ kind with a count, a kind switcher and a filter field; cards show the attributes
 surfacing per kind as a mono-labelled definition list and link back to their chat.
 **Settings** (`pages/Settings.tsx` dispatching on the route) is a grouped settings list in the
 iOS/Android idiom, not a column of cards: `pages/settings/SettingsIndex.tsx` shows a search
-field over every row's label and hint, then groups (*Account & devices*, *Research*,
-*Notifications*, *Channels*, *Data*, *Appearance*, *About*) whose rows carry an icon, a label, a
+field over every row's label and hint, then groups (*Account and devices*, *Research*,
+*Notifications and channels* covering both `notifications` and `instagram`, *Data*, *App*) whose
+rows carry an icon, a label, a
 hint, the current value on the right (paired device count, today's spend, push state, the
 Instagram username, the theme) and a chevron into `/settings/<section>`. Each section is one
 file under `pages/settings/` built from the primitives in `parts.tsx` (`SettingsPage`, `Group`,

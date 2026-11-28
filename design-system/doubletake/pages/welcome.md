@@ -16,6 +16,11 @@ its foot with `margin-top: auto` rather than the card growing to the viewport. T
 server address field when native) and **Password** (default on laptops). Primary button says
 **Pair this device** or **Sign in**, never "Submit".
 
+**No focus on mount.** Neither the password nor the pairing-code field autofocuses (and the
+hosted `/login` form's e-mail field does not either). Autofocus paints the focus ring on the
+first frame, so the first thing the owner saw on a sign-in screen was a heavy outlined box over
+an empty field, and on a phone it opened the keyboard before they had picked a method.
+
 **States.** Wrong code or password: inline error under the field, input kept. Server
 unreachable: a banner with the URL being tried and a Retry. Pairing success: toast and
 navigate to Inbox with a view transition.

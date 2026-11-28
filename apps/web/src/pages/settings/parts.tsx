@@ -28,7 +28,7 @@ export function SettingsPage({
         >
           <Icon name="arrow-left" />
         </button>
-        <h2>{title}</h2>
+        <h1 className="page-title">{title}</h1>
       </div>
       {intro && <p className="help lede">{intro}</p>}
       {children}

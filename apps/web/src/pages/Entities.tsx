@@ -188,7 +188,7 @@ export function Entities({ kind }: { kind: EntityKind }) {
         <Link to="/library" className="icon-link" aria-label="Back to Library">
           <Icon name="arrow-left" />
         </Link>
-        <h1>
+        <h1 className="page-title">
           {spec.title}
           {hits && <span className="count-badge">{hits.length}</span>}
         </h1>

@@ -294,7 +294,7 @@ export function GraphMap() {
         <Link to="/library" className="icon-link" aria-label="Back to the Library">
           <Icon name="arrow-left" />
         </Link>
-        <h2>Map of everything</h2>
+        <h1 className="page-title">Map of everything</h1>
         {graph && (
           <span className="muted">
             {counts.chat} chats · {counts.entity} things · {counts.tag} tags

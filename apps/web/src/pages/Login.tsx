@@ -113,8 +113,6 @@ export function Login({
               inputMode="email"
               autoCapitalize="none"
               autoCorrect="off"
-              // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
-              autoFocus
             />
           </div>
           <div className="field">

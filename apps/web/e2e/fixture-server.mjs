@@ -265,6 +265,44 @@ const entities = {
   })),
 };
 
+// The Map of everything screen reads `/api/library/graph`; without it the page shows the
+// server's "not found" banner and an empty canvas, which is a broken-looking baseline for a
+// screen whose whole point is the drawing. Derived from the chats and entities above so the
+// shapes and counts on the page agree with the rest of the fixture.
+const graph = (() => {
+  const nodes = [];
+  const edges = [];
+  for (const c of chats) {
+    nodes.push({
+      id: `chat:${c.id}`,
+      kind: 'chat',
+      label: c.title,
+      kindDetail: { chatId: c.id, itemId: c.itemId },
+    });
+    for (const t of c.tags) {
+      const id = `tag:${t}`;
+      if (!nodes.some((n) => n.id === id))
+        nodes.push({ id, kind: 'tag', label: t, kindDetail: { name: t } });
+      edges.push({ source: `chat:${c.id}`, target: id });
+    }
+  }
+  for (const [kind, list] of Object.entries(entities)) {
+    for (const e of list) {
+      const id = `entity:${kind}:${e.name}`;
+      nodes.push({
+        id,
+        kind: 'entity',
+        label: e.name,
+        kindDetail: { entityKind: kind, name: e.name },
+      });
+      // The entity remembers the chat it came from, so the edge is the real one.
+      const owner = chats.find((c) => c.id === e.chatId);
+      if (owner) edges.push({ source: `chat:${owner.id}`, target: id });
+    }
+  }
+  return { nodes, edges };
+})();
+
 const status = {
   spentTodayUsd: 0.31,
   dailyCapUsd: 5,
@@ -342,6 +380,7 @@ const routes = [
   ],
   ['GET', /^\/api\/collections\/preview$/, () => ({ count: 2 })],
   ['GET', /^\/api\/entities$/, (u) => entities[u.searchParams.get('kind') ?? ''] ?? []],
+  ['GET', /^\/api\/library\/graph$/, () => graph],
   ['GET', /^\/api\/status$/, () => status],
   ['GET', /^\/api\/devices$/, () => devices],
   ['GET', /^\/api\/push\/subscriptions$/, () => []],

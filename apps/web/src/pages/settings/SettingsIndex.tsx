@@ -185,7 +185,7 @@ export function SettingsIndex() {
   return (
     <div className="page narrow settings stack loose">
       <div className="page-head">
-        <h2>Settings</h2>
+        <h1 className="page-title">Settings</h1>
       </div>
       <search>
         <label className="searchbar">

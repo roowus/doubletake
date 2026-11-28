@@ -130,7 +130,7 @@ export function MapView() {
         <Link to="/entities/place" className="icon-link" aria-label="Back to places list">
           <Icon name="arrow-left" />
         </Link>
-        <h2>Map</h2>
+        <h1 className="page-title">Map</h1>
         {unlocated.length > 0 && (
           <button
             type="button"

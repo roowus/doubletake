@@ -78,7 +78,7 @@ export function Compose({
               <Icon name="arrow-left" size={22} />
             </button>
           )}
-          <h1>{shared ? 'Shared with Doubletake' : 'What did you see?'}</h1>
+          <h1 className="page-title">{shared ? 'Shared with Doubletake' : 'What did you see?'}</h1>
         </div>
         <div className="field">
           <label htmlFor="c-input">Link or question</label>
@@ -90,8 +90,11 @@ export function Compose({
             onChange={(e) => setInput(e.target.value)}
             aria-describedby="c-input-help"
             rows={4}
-            // biome-ignore lint/a11y/noAutofocus: single-purpose compose screen
-            autoFocus={!initial}
+            /* No autofocus here (and none on the note unless a share prefilled the link): a
+               field that grabs focus on mount also paints the focus ring on mount, so the
+               first thing the owner saw on the Add page was a heavy outlined box over an empty
+               form, which read as a validation error. A phone would also open the keyboard
+               before they chose a mode. */
           />
           <div id="c-input-help" className="help">
             {trimmed && !isUrl

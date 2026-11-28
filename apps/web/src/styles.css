@@ -497,11 +497,21 @@ button.small {
 button.block {
   width: 100%;
 }
+/* Disabled is an unavailable control, not a faded one: a half-opacity clay slab still reads as
+   the page's primary action and the pink wash says "broken". It drops to the quiet surface with
+   muted ink, so the shape stays where the eye expects the button and the colour says it is not
+   ready yet. */
 button:disabled {
-  opacity: 0.5;
+  opacity: 1;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+button:disabled,
+button.primary:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
 }
 /* Motion is CSS-only (ADR 0030) and must stop on request. */
 @media (prefers-reduced-motion: reduce) {
@@ -533,11 +543,17 @@ textarea:hover,
 select:hover {
   border-color: var(--border-strong);
 }
+/* MASTER §6: on focus the hairline moves to --border-strong and the page's own 2 px ring
+   draws *outside* the box. Before, the field pulled the ring in to offset 0 and recoloured its
+   border clay, so the two stacked into one 3 px clay slab. On the tall compose field that
+   weight read as a validation error rather than as focus, and it changed the control's shape,
+   which §11 rules out. A field also lifts to the raised surface, the way a focused search bar
+   does. */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline-offset: 0;
-  border-color: var(--focus);
+  border-color: var(--border-strong);
+  background: var(--surface);
 }
 input::placeholder,
 textarea::placeholder {
@@ -1717,12 +1733,10 @@ button.danger.solid {
     min-width: 120px;
   }
 }
-.compose .page-head h1 {
-  font-family: var(--font-prose);
-  font-size: var(--text-3xl);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
+/* The Add page takes the same `.page-title` as every other page (27 px, 700). It used to
+   override itself to 32 px at weight 600, which made one page's heading a size and weight
+   nothing else in the app used, and it was the only reason the compose screen's type looked
+   louder than the rest. */
 .compose-input {
   font-family: var(--font-prose);
   font-size: var(--text-lg);
@@ -3120,13 +3134,12 @@ details.card > summary + .md {
 }
 
 /* ---- Entities / library --------------------------------------------------- */
+/* The entity page's title is a plain `.page-title` like every other page's; the count rides
+   inside it as a `.count-badge`, which carries its own baseline alignment. */
 .entities-page .page-head h1 {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  font-family: var(--font-prose);
-  font-size: var(--text-2xl);
-  font-weight: 600;
 }
 .count-badge {
   font-family: var(--font-mono);
@@ -3204,14 +3217,24 @@ details.card > summary + .md {
   flex: 0 0 auto;
   font-family: var(--font-mono);
 }
+/* A 44 px square hit area around one glyph. `padding: 0` is load-bearing on the button form:
+   the shared button rule pads 0 20 px, and inside a 44 px fixed-width box that left a 2 px
+   content area, so every star and map button on a card rendered a squashed sliver of an icon. */
 .icon-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--tap);
+  min-width: var(--tap);
   height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
   border-radius: var(--radius-sm);
   color: var(--accent-text);
+}
+.icon-link > svg {
+  flex: 0 0 auto;
 }
 .icon-link:hover {
   background: var(--surface-2);

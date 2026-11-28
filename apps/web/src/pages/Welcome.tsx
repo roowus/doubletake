@@ -210,8 +210,6 @@ export function Welcome({ onAuthed }: { onAuthed: () => void }) {
                 autoCapitalize="characters"
                 autoComplete="one-time-code"
                 aria-describedby="w-code-help"
-                // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
-                autoFocus
               />
               <div id="w-code-help" className="help">
                 Six characters from Settings → Pair a device on a signed-in device. You can also
@@ -228,8 +226,6 @@ export function Welcome({ onAuthed }: { onAuthed: () => void }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={hasOwner ? 'current-password' : 'new-password'}
-                // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
-                autoFocus
               />
             </div>
           )}
