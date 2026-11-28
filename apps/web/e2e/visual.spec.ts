@@ -5,16 +5,45 @@ import { expect, type Page, test } from '@playwright/test';
  * `fixture-server.mjs`; the chat is the rich-answer fixture so the table, chart and mermaid
  * diagram renderers are pinned here as well as in unit tests. Unit tests assert structure; this
  * suite asserts the page still *looks* like the design system in `design-system/doubletake`.
+ *
+ * The theme is seeded through the app's own stored appearance, not `colorScheme`. Paper is the
+ * default regardless of the OS (ADR 0034), so a dark context on its own renders paper and every
+ * `phone-dark` shot silently becomes a copy of its light twin. `--bg` is asserted after load so
+ * that regression cannot return unnoticed.
  */
 const CHAT = '01M1WPFIXTURE0000000000001';
 
+/** `--bg` for each theme, from `styles.css`. The dark project must actually render ink. */
+const BG = { light: '#f8f4ea', ink: '#17130e' } as const;
+
 async function open(page: Page, path: string) {
   await page.goto('/');
-  // Sign in the way the app does: the token lives in localStorage and there is no cookie.
-  await page.evaluate(() => localStorage.setItem('doubletake.token', 'dt_fixture_token'));
+  // Seed the appearance explicitly. Paper is the app's default regardless of the OS (ADR 0034),
+  // so a `colorScheme: 'dark'` context alone renders paper: the first cut of this suite did
+  // exactly that, and every `phone-dark` baseline was a byte-for-byte copy of its light twin.
+  const dark = test.info().project.name.endsWith('-dark');
+  await page.evaluate(
+    (theme) => {
+      localStorage.setItem('doubletake.token', 'dt_fixture_token');
+      localStorage.setItem(
+        'doubletake.appearance',
+        JSON.stringify({ theme, prose: 'm', motion: 'system' }),
+      );
+    },
+    dark ? 'ink' : 'paper',
+  );
   await page.goto(path, { waitUntil: 'networkidle' });
   // Fonts are bundled; make sure they have applied before the shot, else glyph widths shift.
   await page.evaluate(() => document.fonts.ready);
+  // Guard the seed: if the theme ever stops applying, fail here rather than quietly record a
+  // screenshot of the wrong theme.
+  const bg = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+  );
+  expect(
+    bg,
+    `the ${dark ? 'phone-dark' : 'light'} project must render ${dark ? 'ink' : 'paper'}`,
+  ).toBe(dark ? BG.ink : BG.light);
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
@@ -90,8 +119,25 @@ test('settings appearance', async ({ page }) => {
 });
 
 test('welcome', async ({ page }) => {
+  // The landing is unauthenticated, so it cannot use `open()`; seed the appearance by hand and
+  // guard it the same way.
+  const dark = test.info().project.name.endsWith('-dark');
+  await page.goto('/');
+  await page.evaluate(
+    (theme) =>
+      localStorage.setItem(
+        'doubletake.appearance',
+        JSON.stringify({ theme, prose: 'm', motion: 'system' }),
+      ),
+    dark ? 'ink' : 'paper',
+  );
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole('button', { name: /Sign in|Pair/ }).first()).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+    ),
+  ).toBe(dark ? BG.ink : BG.light);
   await expect(page).toHaveScreenshot('welcome.png', { fullPage: true });
 });

@@ -341,16 +341,22 @@ the lazy Mermaid chunk and the SVG sanitizer. `visual.spec.ts` opens Inbox, the 
 Library (the hub: the To do row and the two doors), the chat with its printed evidence report
 and detail sheet, Compose, Settings, Appearance and Welcome in three projects (phone 390×844
 light and dark at 2×, desktop 1280×860 light), asserts the key content
-is present, then `toHaveScreenshot` (`maxDiffPixelRatio: 0.01`, animations disabled). Snapshots
-are rendered on Linux only (`ignoreSnapshots` elsewhere unless `E2E_SNAPSHOTS=1`), committed
-under `e2e/__screenshots__/` and compared by the `web-visual` CI job; to re-record them run
-the workflow by hand with `update_snapshots=true`, download the `web-snapshots` artifact and
-commit it. Before the snapshots the same job runs `pnpm --filter @doubletake/web audit:mobile`
-(`apps/web/scripts/audit-mobile.mjs`): Chromium at 320 and 390 wide in both colour schemes over
-eight routes, failing on horizontal scroll, a control under 40 px tall or 24 px wide, or text
-clipped with no ellipsis (deliberate ellipsis is a note). It needs no Linux rendering, so it
-also catches a narrow-width break locally before a snapshot is re-recorded. On a failure the
-job uploads the Playwright report and traces. Two renderer bugs
+is present, then `toHaveScreenshot` (`maxDiffPixelRatio: 0.01`, animations disabled). The
+project's theme is seeded through the app's own stored appearance, never `colorScheme` alone:
+paper is the default whatever the OS asks for (ADR 0034), so a dark context by itself renders
+paper. Every open asserts `--bg` equals the project's theme, because the first cut of the suite
+missed this and all six `phone-dark` baselines were byte-identical copies of their light twins.
+Snapshots are rendered on Linux only (`ignoreSnapshots` elsewhere unless `E2E_SNAPSHOTS=1`),
+committed under `e2e/__screenshots__/` and compared by the `web-visual` CI job; to re-record
+them run the workflow by hand with `update_snapshots=true`, download the `web-snapshots`
+artifact and commit it. A committed `*-phone-dark.png` that hashes equal to its light twin is a
+bug in the suite, not a coincidence. Before the snapshots the same job runs
+`pnpm --filter @doubletake/web audit:mobile` (`apps/web/scripts/audit-mobile.mjs`): Chromium at
+320 and 390 wide in paper and ink over eight routes (seeded the same way, and it fails if a
+route's `--bg` is not the theme under test), failing on horizontal scroll, a control under
+40 px tall or 24 px wide, or text clipped with no ellipsis (deliberate ellipsis is a note). It
+needs no Linux rendering, so it also catches a narrow-width break locally before a snapshot is
+re-recorded. On a failure the job uploads the Playwright report and traces. Two renderer bugs
 this suite caught are now asserted: chart bars carry the `.bar` class that CSS colours by
 series, and Mermaid is initialised with both the top-level and the `flowchart` `htmlLabels:
 false`, because Mermaid 11 shape renderers read the top-level flag and otherwise emit node

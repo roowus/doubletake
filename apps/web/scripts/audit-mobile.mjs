@@ -22,8 +22,14 @@ const ROUTES = [
 const browser = await chromium.launch();
 let problems = 0;
 
+// `theme` here is the appearance the app is *told* to use, not just the OS hint. Paper is the
+// default regardless of `prefers-color-scheme` (ADR 0034), so seeding only `colorScheme` below
+// would audit paper twice and never look at ink.
+const BG = { light: '#f8f4ea', ink: '#17130e' };
+
 for (const width of [390, 320]) {
   for (const theme of ['light', 'dark']) {
+    const ink = theme === 'dark';
     const ctx = await browser.newContext({
       viewport: { width, height: 780 },
       deviceScaleFactor: 2,
@@ -33,12 +39,32 @@ for (const width of [390, 320]) {
     for (const route of ROUTES) {
       await page.goto('http://127.0.0.1:4173/');
       if (route.auth) {
-        await page.evaluate(() => localStorage.setItem('doubletake.token', 'dt_fixture_token'));
+        await page.evaluate(
+          ({ appearance }) => {
+            localStorage.setItem('doubletake.token', 'dt_fixture_token');
+            // Hosted and welcome routes never read the appearance, but setting it is harmless.
+            localStorage.setItem('doubletake.appearance', JSON.stringify(appearance));
+          },
+          { appearance: { theme: ink ? 'ink' : 'paper', prose: 'm', motion: 'system' } },
+        );
       }
       await page.goto(`http://127.0.0.1:4173${route.path}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(250);
 
+      if (route.auth) {
+        const bg = await page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+        );
+        if (bg !== (ink ? BG.ink : BG.light)) {
+          console.error(
+            `THEME ${route.name} @${width} ${theme}: --bg is ${bg}, expected ${
+              ink ? BG.ink : BG.light
+            }`,
+          );
+          problems++;
+        }
+      }
       const report = await page.evaluate(() => {
         const de = document.documentElement;
         const out = {

@@ -148,6 +148,10 @@ filler-only caption track. M3 acceptance is complete.
   chips, and fixed them by splitting colour into a fill (`--ok/--warn/--err`) and an ink
   (`--ok-ink/-warn-ink/-err-ink`) rather than darkening the fills that dots and charts use.
   Re-swept: no low-contrast text runs left.
+- ✅ The dark half of both visual gates actually renders ink. The suite and the mobile audit both
+  drove `colorScheme` alone, which does nothing when paper is the app's default, so all six
+  `phone-dark` baselines were copies of their light twins and the audit checked paper twice.
+  Both now seed the appearance and assert `--bg` matches the theme under test.
 - Acceptance: `pnpm check` and `python3 scripts/check-links.py` green, `audit:mobile` reports zero
   findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
   typeface or preview harness left in the tree.

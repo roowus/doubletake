@@ -312,7 +312,9 @@ second component library.
 
 - [ ] `pnpm --filter @doubletake/web e2e` green; snapshots re-recorded from CI when a change
       is intentional (`update_snapshots=true`), reviewed side by side before commit
-- [ ] 390 / 768 / 1280 screenshots, paper and ink, no wrap or overflow defects
+- [ ] 390 / 768 / 1280 screenshots, paper and ink, no wrap or overflow defects. A
+      `*-phone-dark.png` identical to its light twin means the theme was not seeded, not that the
+      two themes match: paper is the default whatever the OS asks for, so seed the appearance.
 - [ ] every icon is SVG with a label or `aria-hidden`; every input has a visible label
 - [ ] tab through every page; focus ring visible everywhere
 - [ ] `prefers-reduced-motion`, `prefers-color-scheme` and the Appearance overrides honoured
