@@ -316,8 +316,11 @@ second component library.
       `*-phone-dark.png` identical to its light twin means the theme was not seeded, not that the
       two themes match: paper is the default whatever the OS asks for, so seed the appearance.
 - [ ] every icon is SVG with a label or `aria-hidden`; every input has a visible label
-- [ ] tab through every page; focus ring visible everywhere
-- [ ] `prefers-reduced-motion`, `prefers-color-scheme` and the Appearance overrides honoured
+- [ ] `pnpm --filter @doubletake/web audit:focus` clean: a ring is an outline or shadow, never a
+      border recolour (1.3:1 is invisible). A bare field inside a bordered wrapper puts the ring
+      on the wrapper.
+- [ ] `prefers-reduced-motion`, `prefers-color-scheme` and the Appearance overrides honoured;
+      `node scripts/check-motion.mjs` proves every animation stops under both motion switches
 - [ ] contrast spot-check on any new colour pair, both themes
 - [ ] safe areas on the Android/iOS wrappers; the chat composer clears the keyboard
 - [ ] main JS gzipped under 260 KB; Mermaid stays a lazy chunk; fonts precached
