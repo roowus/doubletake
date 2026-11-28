@@ -356,7 +356,13 @@ bug in the suite, not a coincidence. Before the snapshots the same job runs
 route's `--bg` is not the theme under test), failing on horizontal scroll, a control under
 40 px tall or 24 px wide, or text clipped with no ellipsis (deliberate ellipsis is a note). It
 needs no Linux rendering, so it also catches a narrow-width break locally before a snapshot is
-re-recorded. On a failure the job uploads the Playwright report and traces. Two renderer bugs
+re-recorded. Next comes `pnpm --filter @doubletake/web audit:focus`
+(`apps/web/scripts/audit-focus.mjs`): nine authenticated routes in paper and ink, focusing every
+control in document order and failing if neither it nor a wrapper within three levels draws an
+outline or shadow. It exists because the search fields and the chat composer had swapped their
+ring for a border recolour from `--border` to `--border-strong` (1.3:1 on paper), which is not a
+focus indicator (WCAG 2.4.11 wants 3:1 against the unfocused state); the wrapper now takes the
+global ring. On a failure the job uploads the Playwright report and traces. Two renderer bugs
 this suite caught are now asserted: chart bars carry the `.bar` class that CSS colours by
 series, and Mermaid is initialised with both the top-level and the `flowchart` `htmlLabels:
 false`, because Mermaid 11 shape renderers read the top-level flag and otherwise emit node
@@ -656,8 +662,8 @@ Two details that have bitten us, both now pinned by tests:
 - **Focus must not restyle geometry.** The global `:focus-visible` rule sets the ring only.
   While it also set `border-radius: var(--radius-sm)`, focusing any pill control snapped its
   corners from the pill to 10px — the login fields changed shape the instant you clicked them.
-  `apps/web/scripts/audit-mobile.mjs` covers hit-target and overflow regressions;
-  the focus sweep is the visual/e2e suite's job.
+  `apps/web/scripts/audit-mobile.mjs` covers hit-target and overflow regressions and
+  `apps/web/scripts/audit-focus.mjs` covers the ring itself on every route in both themes.
 
 #### Live pairing feedback
 

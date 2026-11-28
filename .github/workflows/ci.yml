@@ -60,6 +60,10 @@ jobs:
       # width the developer happened to try. Runs against the same built dist as the shots.
       - name: mobile audit (320 and 390, both themes)
         run: pnpm --filter @doubletake/web audit:mobile
+      # A focus ring that only exists as a 1.3:1 border recolour is invisible. Every route, both
+      # themes, every focusable must draw an outline or shadow itself or on its wrapper.
+      - name: focus audit (nine routes, both themes)
+        run: pnpm --filter @doubletake/web audit:focus
       - if: ${{ inputs.update_snapshots != true }}
         run: pnpm --filter @doubletake/web e2e
       - if: ${{ inputs.update_snapshots == true }}

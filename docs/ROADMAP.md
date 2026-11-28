@@ -152,6 +152,10 @@ filler-only caption track. M3 acceptance is complete.
   drove `colorScheme` alone, which does nothing when paper is the app's default, so all six
   `phone-dark` baselines were copies of their light twins and the audit checked paper twice.
   Both now seed the appearance and assert `--bg` matches the theme under test.
+- ✅ Focus ring audited. The search fields and the chat composer suppressed their own ring and
+  leaned on a `--border` to `--border-strong` recolour (1.3:1, invisible). Their wrappers now
+  take the global ring, and `audit:focus` walks nine routes in both themes so a control with no
+  visible cue fails CI.
 - Acceptance: `pnpm check` and `python3 scripts/check-links.py` green, `audit:mobile` reports zero
   findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
   typeface or preview harness left in the tree.
