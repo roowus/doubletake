@@ -1,6 +1,9 @@
 /* eslint-disable */
 // The public landing page. SOURCE OF TRUTH: doubletake-cloud/website/landing.html
 // (sync via scripts/sync-website.mjs). Edits belong there, not here.
+// Icon paths are interpolated from BRAND so the landing and the app cannot disagree.
+import { BRAND } from '@doubletake/shared';
+
 export const LANDING_HTML = String.raw`<!doctype html>
 <html lang="en">
 <head>
@@ -15,8 +18,8 @@ export const LANDING_HTML = String.raw`<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://doubletake.gg/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${BRAND.ico}" sizes="48x48">
+<link rel="icon" href="${BRAND.svg}" type="image/svg+xml">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RHRM7L97LD"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -347,7 +350,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 64px;background:linear-gr
 <header class="site-head" id="siteHead">
   <div class="wrap head-in">
     <a class="brand" href="/" aria-label="Doubletake home">
-      <img src="/icon-192.png" width="40" height="40" alt="Doubletake logo">
+      <img src="${BRAND.png192}" width="40" height="40" alt="Doubletake logo">
     </a>
     <nav class="head-nav" aria-label="Primary">
       <a href="/privacy">Privacy</a>

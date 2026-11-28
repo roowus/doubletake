@@ -290,13 +290,16 @@ component rules and anti-patterns. The app is a four-tab shell (`components/Shel
 **Inbox** `/`, **Library** `/library`, **Add** `/compose` and **Settings** `/settings`
 (sections at `/settings/<section>`), drawn as a bottom tab bar on phones (56 px plus the safe
 area; hidden on a chat page so the follow-up composer owns the bottom edge) and as a left rail
-with the brand mark from 900 px, the content column capped at 760 px. `navigateWithTransition()`
+with the logo and the wordmark from 900 px, the content column capped at 760 px. `navigateWithTransition()`
 in `router.tsx` wraps a navigation in the View Transitions API when the browser has it and
 motion is not reduced. Implementation
 conventions that follow from it: all styling lives in `src/styles.css` as CSS custom
 properties and small utility classes (`.page`, `.card`, `.stack`, `.row`, `.chips`, `.field`,
 `.banner`, `.srow` settings rows), no inline `style=` in components; icons are an inline SVG
 set (`components/Icon.tsx`, `platformIcon()` for platform marks), never emoji or arrow glyphs;
+the logo is artwork rather than an icon, so it has its own component (`components/Logo.tsx`,
+which reads `BRAND` from `packages/shared`) and its own master file, and is never redrawn inline
+([ADR 0035](adr/0035-one-brand-mark.md));
 every icon-only control has an `aria-label`; form inputs have visible labels and inline help;
 feedback follows one rule: transient successes ("Link copied", "3 places located") are
 toasts (`components/Toast.tsx`, Base UI `Toast` behind a module-level `toast(title, detail?)`,
@@ -480,11 +483,17 @@ them and `[data-motion="reduce"]` disables transitions like `prefers-reduced-mot
 the `theme-color` meta so the browser chrome follows a forced theme. The service worker
 is a custom `src/sw.ts` (vite-plugin-pwa `injectManifest`): Workbox precache for the shell,
 never the API, plus `push` (shows the notification) and `notificationclick` (focuses an open
-window and navigates to `/chat/<id>`, else opens one) handlers. First run (`pages/Welcome.tsx`) asks for the owner password; other devices redeem a
+window and navigates to `/chat/<id>`, else opens one) handlers. The service worker's
+notification icon and badge, the manifest icons, the favicon and the apple-touch icon all come
+from one place: `apps/web/public/icon.svg` is the master artwork, `scripts/build-icons.mjs`
+generates every raster from it and `--check` fails the build when one drifts or a source file
+writes an icon path instead of importing `BRAND` ([ADR 0035](adr/0035-one-brand-mark.md)). First run (`pages/Welcome.tsx`) asks for the owner password; other devices redeem a
 pairing code shown as a QR. A failed `health` probe assumes an owner exists (so both the password
 and the pairing-code paths stay reachable) and shows the error inline rather than leaving the
 submit button disabled. The page is two columns from 900 px (the brand statement and the
-three-step "how it works" list, the form beside it) and one column on phones. Android wraps
+three-step "how it works" list, the form beside it) and one column on phones; the logo sits beside
+the wordmark, and the form card and the brand stack share a bottom edge because the card stretches
+to the stack's own height rather than to the viewport. Android wraps
 this in Capacitor and adds the native share activity and FCM.
 Desktop uses the installed PWA over Tailscale.
 

@@ -1,6 +1,7 @@
 import type React from 'react';
 import { Link } from '../router';
 import { Icon, type IconName } from './Icon';
+import { Logo } from './Logo';
 
 interface Tab {
   to: string;
@@ -40,8 +41,9 @@ export function Shell({
       <nav className="shell-nav" aria-label="Primary">
         <Link to="/library" className="brand" aria-label="Doubletake, library">
           <span className="brand-mark">
-            <img src="/icon-192.png" width="20" height="20" alt="" />
+            <Logo />
           </span>
+          <span className="brand-word">Doubletake</span>
         </Link>
         <ul className="tabs-list">
           {TABS.map((t) => {

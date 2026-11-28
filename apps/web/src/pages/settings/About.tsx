@@ -14,7 +14,7 @@ export function AboutSettings() {
       intro="Doubletake is a field notebook that fills itself in: clip something, walk away, come back to a well-set page about it."
     >
       <Group title="This build">
-        <Row icon="doubletake" label="Version" value={<span className="mono">{version}</span>} />
+        <Row icon="tag" label="Version" value={<span className="mono">{version}</span>} />
         <Row
           icon="server"
           label="Server"

@@ -3,9 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
-    <link rel="icon" type="image/png" href="/icon-512.png" sizes="512x512" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <!-- Icon files are generated from public/icon.svg by scripts/build-icons.mjs; this static
+         file cannot import BRAND, so the paths are the one place they are written by hand. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Browser chrome colours. These must match --bg in each theme (styles.css); they had
          drifted a design pass behind (#f7f4ee / #101214 before the landing palette landed). -->
     <meta name="theme-color" content="#f8f4ea" media="(prefers-color-scheme: light)" />

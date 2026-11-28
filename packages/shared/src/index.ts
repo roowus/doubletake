@@ -1,4 +1,5 @@
 export * from './answer.js';
+export * from './brand.js';
 export * from './chart.js';
 export * from './ids.js';
 export * from './modes.js';

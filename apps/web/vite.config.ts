@@ -35,13 +35,17 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      includeAssets: ['icon.svg'],
+      // Icon paths here are the second of the two static files that must write them out (the
+      // other is index.html): Vite loads this config in plain Node, before any bundler can
+      // resolve the workspace's TypeScript exports. `scripts/build-icons.mjs --check` verifies
+      // every path below is a real build output, so the literals cannot drift.
+      includeAssets: ['/icon.svg'],
       manifest: {
         name: 'Doubletake',
         short_name: 'Doubletake',
         description: 'Share it now, get a researched answer later.',
-        theme_color: '#f7f4ee',
-        background_color: '#f7f4ee',
+        theme_color: '#f8f4ea',
+        background_color: '#f8f4ea',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -57,7 +61,8 @@ export default defineConfig({
       },
       injectManifest: {
         // Never precache /api; the worker also denylists it and /s/ share pages for navigations.
-        globPatterns: ['**/*.{js,css,html,svg,woff2,webmanifest}'],
+        // PNG and ICO are here for the push notification icon, which the worker fetches by path.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
       },
     }),
   ],

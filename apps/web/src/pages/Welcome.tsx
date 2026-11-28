@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, api, setToken } from '../api';
 import { Icon } from '../components/Icon';
+import { Logo } from '../components/Logo';
 import {
   apiBase,
   HOSTED_URL,
@@ -105,176 +106,180 @@ export function Welcome({ onAuthed }: { onAuthed: () => void }) {
 
   return (
     <div className="welcome-layout">
-      <aside className="welcome-brand">
-        <div className="hero">
-          <span className="brand-mark">
-            <Icon name="doubletake" size={30} />
-          </span>
-          <h1 className="welcome-name">Doubletake</h1>
-          <p className="tagline">A field notebook that fills itself in.</p>
-        </div>
-        <ol className="welcome-steps">
-          <li className="welcome-step">
-            <strong className="welcome-step-title">Share</strong>
-            <span>Send a post, a link or a photo from your phone the moment you see it.</span>
-          </li>
-          <li className="welcome-step">
-            <strong className="welcome-step-title">Walk away</strong>
-            <span>
-              Your own machine reads it, checks the claims and pulls out the useful things.
-            </span>
-          </li>
-          <li className="welcome-step">
-            <strong className="welcome-step-title">Come back</strong>
-            <span>
-              A well-set page is waiting: the answer, its sources and everything it found.
-            </span>
-          </li>
-        </ol>
-      </aside>
-      <form className="card welcome" onSubmit={submit} aria-busy={busy}>
-        <h2 className="welcome-title">
-          {native && !ownServer
-            ? 'Use your own server'
-            : hasOwner === false
-              ? 'Set up this notebook'
-              : 'Open your notebook'}
-        </h2>
-        {native && !ownServer ? (
-          <p className="muted welcome-first">
-            Doubletake runs on the hosted service by default, with an account at{' '}
-            <span className="mono">{HOSTED_URL.replace(/^https:\/\//, '')}</span> — this app
-            normally opens its sign-in. Point it at a notebook of your own instead: paste the
-            pairing link from Settings → Pair a device.
-          </p>
-        ) : (
-          hasOwner === false && (
-            <p className="muted welcome-first">
-              First run. Choose the owner password; you will use it to sign in new devices.
-            </p>
-          )
-        )}
-        {hasOwner && (!native || ownServer) && (
-          <div className="tabs" role="tablist" aria-label="Sign-in method">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'password'}
-              className={tab === 'password' ? 'on' : ''}
-              onClick={() => setTab('password')}
-            >
-              Password
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'pair'}
-              className={tab === 'pair' ? 'on' : ''}
-              onClick={() => setTab('pair')}
-            >
-              Pairing code
-            </button>
-          </div>
-        )}
-        {native && ownServer && (
-          <div className="field">
-            <label htmlFor="w-server">Server URL</label>
-            <input
-              id="w-server"
-              placeholder="https://your-mac.tailnet.ts.net"
-              value={serverUrl}
-              onChange={(e) => setServerUrlState(e.target.value)}
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              aria-describedby="w-server-help"
-            />
-            <div id="w-server-help" className="help">
-              The address your laptop shows under Settings → Pair a device.
+      <div className="welcome-inner">
+        <aside className="welcome-brand">
+          <div className="hero">
+            <div className="hero-lockup">
+              <span className="brand-mark">
+                <Logo />
+              </span>
+              <h1 className="welcome-name">Doubletake</h1>
             </div>
+            <p className="tagline">A field notebook that fills itself in.</p>
           </div>
-        )}
-        {tab === 'pair' ? (
-          <div className="field">
-            <label htmlFor="w-code">Pairing code</label>
-            <input
-              id="w-code"
-              className="mono"
-              placeholder="ABC123"
-              value={code}
-              onChange={(e) => onCodeInput(e.target.value)}
-              autoCapitalize="characters"
-              autoComplete="one-time-code"
-              aria-describedby="w-code-help"
-              // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
-              autoFocus
-            />
-            <div id="w-code-help" className="help">
-              Six characters from Settings → Pair a device on a signed-in device. You can also paste
-              the whole pairing link.
-            </div>
-          </div>
-        ) : (
-          <div className="field">
-            <label htmlFor="w-pass">{hasOwner ? 'Owner password' : 'New owner password'}</label>
-            <input
-              id="w-pass"
-              type="password"
-              placeholder={hasOwner ? '' : 'At least 8 characters'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={hasOwner ? 'current-password' : 'new-password'}
-              // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
-              autoFocus
-            />
-          </div>
-        )}
-        {(!native || ownServer) && (
-          <div className="field">
-            <label htmlFor="w-device">Device name</label>
-            <input
-              id="w-device"
-              value={deviceName}
-              onChange={(e) => setDeviceName(e.target.value)}
-              aria-describedby="w-device-help"
-            />
-            <div id="w-device-help" className="help">
-              Shown in Settings → Devices so you can revoke it later.
-            </div>
-          </div>
-        )}
-        {err && (
-          <div className="banner error" role="alert">
-            <Icon name="alert" />
-            <span>{err}</span>
-          </div>
-        )}
-        {native && ownServer ? (
-          <button
-            type="submit"
-            className="primary block"
-            disabled={busy || hasOwner === null || !code.trim()}
-            aria-live="polite"
-          >
-            {busy ? 'Connecting…' : 'Pair this device'}
-          </button>
-        ) : (
-          <button
-            type="submit"
-            className="primary block"
-            disabled={busy || hasOwner === null}
-            aria-live="polite"
-          >
-            {busy
-              ? 'Connecting…'
+          <ol className="welcome-steps">
+            <li className="welcome-step">
+              <strong className="welcome-step-title">Share</strong>
+              <span>Send a post, a link or a photo from your phone the moment you see it.</span>
+            </li>
+            <li className="welcome-step">
+              <strong className="welcome-step-title">Walk away</strong>
+              <span>
+                Your own machine reads it, checks the claims and pulls out the useful things.
+              </span>
+            </li>
+            <li className="welcome-step">
+              <strong className="welcome-step-title">Come back</strong>
+              <span>
+                A well-set page is waiting: the answer, its sources and everything it found.
+              </span>
+            </li>
+          </ol>
+        </aside>
+        <form className="card welcome" onSubmit={submit} aria-busy={busy}>
+          <h2 className="welcome-title">
+            {native && !ownServer
+              ? 'Use your own server'
               : hasOwner === false
-                ? 'Set password & continue'
-                : tab === 'pair'
-                  ? 'Pair this device'
-                  : 'Sign in'}
-          </button>
-        )}
-      </form>
+                ? 'Set up this notebook'
+                : 'Open your notebook'}
+          </h2>
+          {native && !ownServer ? (
+            <p className="muted welcome-first">
+              Doubletake runs on the hosted service by default, with an account at{' '}
+              <span className="mono">{HOSTED_URL.replace(/^https:\/\//, '')}</span> — this app
+              normally opens its sign-in. Point it at a notebook of your own instead: paste the
+              pairing link from Settings → Pair a device.
+            </p>
+          ) : (
+            hasOwner === false && (
+              <p className="muted welcome-first">
+                First run. Choose the owner password; you will use it to sign in new devices.
+              </p>
+            )
+          )}
+          {hasOwner && (!native || ownServer) && (
+            <div className="tabs" role="tablist" aria-label="Sign-in method">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'password'}
+                className={tab === 'password' ? 'on' : ''}
+                onClick={() => setTab('password')}
+              >
+                Password
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'pair'}
+                className={tab === 'pair' ? 'on' : ''}
+                onClick={() => setTab('pair')}
+              >
+                Pairing code
+              </button>
+            </div>
+          )}
+          {native && ownServer && (
+            <div className="field">
+              <label htmlFor="w-server">Server URL</label>
+              <input
+                id="w-server"
+                placeholder="https://your-mac.tailnet.ts.net"
+                value={serverUrl}
+                onChange={(e) => setServerUrlState(e.target.value)}
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                aria-describedby="w-server-help"
+              />
+              <div id="w-server-help" className="help">
+                The address your laptop shows under Settings → Pair a device.
+              </div>
+            </div>
+          )}
+          {tab === 'pair' ? (
+            <div className="field">
+              <label htmlFor="w-code">Pairing code</label>
+              <input
+                id="w-code"
+                className="mono"
+                placeholder="ABC123"
+                value={code}
+                onChange={(e) => onCodeInput(e.target.value)}
+                autoCapitalize="characters"
+                autoComplete="one-time-code"
+                aria-describedby="w-code-help"
+                // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
+                autoFocus
+              />
+              <div id="w-code-help" className="help">
+                Six characters from Settings → Pair a device on a signed-in device. You can also
+                paste the whole pairing link.
+              </div>
+            </div>
+          ) : (
+            <div className="field">
+              <label htmlFor="w-pass">{hasOwner ? 'Owner password' : 'New owner password'}</label>
+              <input
+                id="w-pass"
+                type="password"
+                placeholder={hasOwner ? '' : 'At least 8 characters'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={hasOwner ? 'current-password' : 'new-password'}
+                // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
+                autoFocus
+              />
+            </div>
+          )}
+          {(!native || ownServer) && (
+            <div className="field">
+              <label htmlFor="w-device">Device name</label>
+              <input
+                id="w-device"
+                value={deviceName}
+                onChange={(e) => setDeviceName(e.target.value)}
+                aria-describedby="w-device-help"
+              />
+              <div id="w-device-help" className="help">
+                Shown in Settings → Devices so you can revoke it later.
+              </div>
+            </div>
+          )}
+          {err && (
+            <div className="banner error" role="alert">
+              <Icon name="alert" />
+              <span>{err}</span>
+            </div>
+          )}
+          {native && ownServer ? (
+            <button
+              type="submit"
+              className="primary block"
+              disabled={busy || hasOwner === null || !code.trim()}
+              aria-live="polite"
+            >
+              {busy ? 'Connecting…' : 'Pair this device'}
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="primary block"
+              disabled={busy || hasOwner === null}
+              aria-live="polite"
+            >
+              {busy
+                ? 'Connecting…'
+                : hasOwner === false
+                  ? 'Set password & continue'
+                  : tab === 'pair'
+                    ? 'Pair this device'
+                    : 'Sign in'}
+            </button>
+          )}
+        </form>
+      </div>
       {native && !ownServer && (
         <button
           type="button"

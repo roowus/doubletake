@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ApiError, api, setToken } from '../api';
 import { Icon } from '../components/Icon';
+import { Logo } from '../components/Logo';
 import type { HostedStatus } from '../lib/hosted';
 
 /**
@@ -51,108 +52,112 @@ export function Login({
 
   return (
     <div className="welcome-layout">
-      <aside className="welcome-brand">
-        <div className="hero">
-          <span className="brand-mark">
-            <img src="/icon-192.png" width="30" height="30" alt="" />
-          </span>
-          <h1 className="welcome-name">Doubletake</h1>
-          <p className="tagline">A field notebook that fills itself in.</p>
-        </div>
-        <ol className="welcome-steps">
-          <li className="welcome-step">
-            <strong className="welcome-step-title">Share</strong>
-            <span>Send a post, a link or a photo from your phone the moment you see it.</span>
-          </li>
-          <li className="welcome-step">
-            <strong className="welcome-step-title">Walk away</strong>
-            <span>Hosted brains read it, check the claims and pull out the useful things.</span>
-          </li>
-          <li className="welcome-step">
-            <strong className="welcome-step-title">Come back</strong>
-            <span>
-              A well-set page is waiting: the answer, its sources and everything it found.
-            </span>
-          </li>
-        </ol>
-      </aside>
-      <form className="card welcome" onSubmit={submit} aria-busy={busy}>
-        <h2 className="welcome-title">Open your notebook</h2>
-        <div className="tabs" role="tablist" aria-label="Account action">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'login'}
-            className={mode === 'login' ? 'on' : ''}
-            onClick={() => setMode('login')}
-          >
-            Log in
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'register'}
-            className={mode === 'register' ? 'on' : ''}
-            onClick={() => setMode('register')}
-          >
-            Register
-          </button>
-        </div>
-        <div className="field">
-          <label htmlFor="h-email">E-mail</label>
-          <input
-            id="h-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            inputMode="email"
-            autoCapitalize="none"
-            autoCorrect="off"
-            // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
-            autoFocus
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="h-pass">Password</label>
-          <input
-            id="h-pass"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-          />
-        </div>
-        {mode === 'register' && hosted.inviteRequired && (
+      <div className="welcome-inner">
+        <aside className="welcome-brand">
+          <div className="hero">
+            <div className="hero-lockup">
+              <span className="brand-mark">
+                <Logo />
+              </span>
+              <h1 className="welcome-name">Doubletake</h1>
+            </div>
+            <p className="tagline">A field notebook that fills itself in.</p>
+          </div>
+          <ol className="welcome-steps">
+            <li className="welcome-step">
+              <strong className="welcome-step-title">Share</strong>
+              <span>Send a post, a link or a photo from your phone the moment you see it.</span>
+            </li>
+            <li className="welcome-step">
+              <strong className="welcome-step-title">Walk away</strong>
+              <span>Hosted brains read it, check the claims and pull out the useful things.</span>
+            </li>
+            <li className="welcome-step">
+              <strong className="welcome-step-title">Come back</strong>
+              <span>
+                A well-set page is waiting: the answer, its sources and everything it found.
+              </span>
+            </li>
+          </ol>
+        </aside>
+        <form className="card welcome" onSubmit={submit} aria-busy={busy}>
+          <h2 className="welcome-title">Open your notebook</h2>
+          <div className="tabs" role="tablist" aria-label="Account action">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              className={mode === 'login' ? 'on' : ''}
+              onClick={() => setMode('login')}
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              className={mode === 'register' ? 'on' : ''}
+              onClick={() => setMode('register')}
+            >
+              Register
+            </button>
+          </div>
           <div className="field">
-            <label htmlFor="h-invite">Invite code</label>
+            <label htmlFor="h-email">E-mail</label>
             <input
-              id="h-invite"
-              className="mono"
-              value={invite}
-              onChange={(e) => setInvite(e.target.value)}
-              autoCapitalize="characters"
+              id="h-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
               autoCorrect="off"
+              // biome-ignore lint/a11y/noAutofocus: single-field sign-in screen
+              autoFocus
             />
-            <div className="help">This hosted instance is invite-only.</div>
           </div>
-        )}
-        {(err || oauthError) && (
-          <div className="banner error" role="alert">
-            <Icon name="alert" />
-            <span>{err ?? oauthError}</span>
+          <div className="field">
+            <label htmlFor="h-pass">Password</label>
+            <input
+              id="h-pass"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+            />
           </div>
-        )}
-        <button type="submit" className="primary block" disabled={busy || !email || !password}>
-          {busy ? 'Connecting…' : mode === 'register' ? 'Create account' : 'Log in'}
-        </button>
-        <div className="or-rule" aria-hidden="true">
-          <span>or</span>
-        </div>
-        <button type="button" className="block" onClick={google}>
-          Sign in with Google
-        </button>
-      </form>
+          {mode === 'register' && hosted.inviteRequired && (
+            <div className="field">
+              <label htmlFor="h-invite">Invite code</label>
+              <input
+                id="h-invite"
+                className="mono"
+                value={invite}
+                onChange={(e) => setInvite(e.target.value)}
+                autoCapitalize="characters"
+                autoCorrect="off"
+              />
+              <div className="help">This hosted instance is invite-only.</div>
+            </div>
+          )}
+          {(err || oauthError) && (
+            <div className="banner error" role="alert">
+              <Icon name="alert" />
+              <span>{err ?? oauthError}</span>
+            </div>
+          )}
+          <button type="submit" className="primary block" disabled={busy || !email || !password}>
+            {busy ? 'Connecting…' : mode === 'register' ? 'Create account' : 'Log in'}
+          </button>
+          <div className="or-rule" aria-hidden="true">
+            <span>or</span>
+          </div>
+          <button type="button" className="block" onClick={google}>
+            Sign in with Google
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

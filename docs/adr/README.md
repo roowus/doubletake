@@ -40,6 +40,8 @@ One file per decision, numbered, never deleted. Superseding a decision means a n
 | [0033](0033-design-token-enforcement.md) | Design tokens enforced by script, not prose: `scripts/check-tokens.mjs` in `pnpm check` and CI (no raw colour literals, both dark token blocks agree, no undeclared `var()`, browser chrome colours equal `--bg`, generated `tokens.json`); mobile audit wired into the `web-visual` job; `design-lab/` as the local preview harness | accepted (lab harness retired by 0034) |
 | [0034](0034-soft-paper-and-one-typeface.md) | "Soft Paper": warmer palette and 18 px cards, one typeface (Figtree) for UI and prose, the margin rail removed, the answer page rebuilt as source line + title + prose + a printed Claims/Sources report with `[[n]]` inline evidence marks, entities and run folded into one footer sheet, blunt caveats required of the brain, every screen restyled, Library as a hub with Things and Collections, `design-lab/` retired (supersedes 0030's type/rail/answer tabs and 0033's lab) | accepted |
 
+| [0035](0035-one-brand-mark.md) | One brand mark: `public/icon.svg` is the only artwork, every raster is generated from it by `scripts/build-icons.mjs` and checked in CI, `BRAND` in `packages/shared` names the paths and `components/Logo.tsx` the one renderer; the inline glyph and the duplicate `favicon.svg` are gone | accepted |
+
 ## Template
 
 ```markdown

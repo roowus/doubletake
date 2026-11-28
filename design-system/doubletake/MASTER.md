@@ -192,10 +192,16 @@ competes with the selected item's own accent.
 
 Four tabs (`components/Shell.tsx`): **Inbox** `/`, **Library** `/library`, **Add** `/compose`,
 **Settings** `/settings`. Phones: bottom tab bar, 56 px plus the safe area, hidden on a chat
-page so the follow-up composer owns the bottom edge. From 900 px: a left rail with the brand
-mark and the four items, content column capped at 760 px. Active item uses `aria-current`
-and the accent. Back is always a real history step. `navigateWithTransition()` wraps list →
-page navigations in the View Transitions API when present and motion is not reduced.
+page so the follow-up composer owns the bottom edge. From 900 px: a left rail with the logo and
+the "Doubletake" wordmark above the four items, content column capped at 760 px. Active item uses
+`aria-current` and the accent. Back is always a real history step. `navigateWithTransition()`
+wraps list → page navigations in the View Transitions API when present and motion is not
+reduced.
+
+**The mark.** `apps/web/public/icon.svg` is the only artwork; every raster is generated from it
+by `scripts/build-icons.mjs`, `BRAND` in `packages/shared/src/brand.ts` names the paths, and
+`components/Logo.tsx` is the only renderer. Display size is CSS (24 px in the rail, 44 px on the
+welcome page, 52 px at desktop). Never inline the mark in `Icon.tsx` or copy it into a component.
 
 ## 6. Components
 
@@ -226,8 +232,9 @@ page navigations in the View Transitions API when present and motion is not redu
 - **Skeleton** (`components/Skeleton.tsx`) — shimmering rows in an `aria-busy` region with a
   visually hidden label; replaces spinners in every list and the answer while a run is live.
 - **Icons** — one inline SVG set (`components/Icon.tsx`), 24 px outline, 1.75 px stroke,
-  `currentColor`; the brand mark is the two-page "double take" glyph. `aria-hidden` next to
-  text, `aria-label` when alone. **No emoji, no arrow glyphs.**
+  `currentColor`. `aria-hidden` next to text, `aria-label` when alone. **No emoji, no arrow
+  glyphs.** The logo is not one of these: it is artwork from `public/icon.svg`, rendered by
+  `components/Logo.tsx` at whatever size the surface's CSS asks for.
 
 ## 7. Rich answer blocks
 

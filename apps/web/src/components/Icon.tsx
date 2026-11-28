@@ -27,8 +27,7 @@ const PATHS = {
   map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
   send: 'M22 2 11 13M22 2 15 22l-4-9-9-4 20-7z',
-  // Brand mark: two pages, the second one taking another look at the first.
-  doubletake: 'M9 3h8a2 2 0 0 1 2 2v10M5 7h9a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2zM9 12h4M9 16h4',
+  // No brand glyph here: the logo is artwork, not an icon (components/Logo.tsx, ADR 0035).
   'more-vertical': 'M12 6h.01M12 12h.01M12 18h.01',
   library: 'M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.5-.5 2 15-3.5.5z',
   tag: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',

@@ -710,6 +710,17 @@ select {
   .shell-nav .brand {
     display: inline-flex;
     padding: 0 var(--space-2);
+    gap: var(--space-2);
+    font-size: var(--text-xl);
+    letter-spacing: -0.015em;
+  }
+  /* The rail has the room for the wordmark, so the logo reads as a logo there too. */
+  .shell-nav .brand-word {
+    display: inline;
+  }
+  .shell-nav .brand .logo-img {
+    width: 24px;
+    height: 24px;
   }
   .tabs-list {
     display: flex;
@@ -762,16 +773,14 @@ select {
   flex: 0 0 auto;
   line-height: 0;
 }
-.brand-mark img {
+.logo-img {
   display: block;
   width: 28px;
   height: 28px;
   object-fit: contain;
 }
-.brand-mark .icon,
-.brand-mark svg {
-  width: 28px;
-  height: 28px;
+.brand-word {
+  display: none;
 }
 .actions {
   display: flex;
@@ -3669,9 +3678,16 @@ input.switch {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
   padding: calc(var(--space-8) + var(--inset-top)) calc(var(--space-4) + var(--inset-right))
     calc(var(--space-8) + var(--inset-bottom)) calc(var(--space-4) + var(--inset-left));
+}
+/* The page box only centres. Stretching happens inside `.welcome-inner`, which is exactly as
+   tall as its content, so the card matches the brand stack instead of the viewport. */
+.welcome-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
 }
@@ -3683,24 +3699,27 @@ input.switch {
 .welcome-brand .hero {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
-.welcome-brand .hero .brand-mark {
-  margin-bottom: var(--space-2);
+/* Mark and wordmark share one line: the logo reads as a logo, not as a floating badge. */
+.welcome-brand .hero-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 .welcome-brand .hero .brand-mark img,
 .welcome-brand .hero .brand-mark svg {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: block;
 }
 .welcome-name {
   margin: 0;
   font-family: var(--font-prose);
-  font-size: var(--display-1);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 .welcome-brand .tagline {
   margin: 0;
@@ -3756,6 +3775,11 @@ input.switch {
   border-color: var(--border);
   box-shadow: var(--shadow-lg);
 }
+/* Whatever the card's last child is (the submit button, or the Google button on hosted), it
+   settles on the card's bottom edge. Safe in a column that has spare height, a no-op otherwise. */
+.welcome > :last-child {
+  margin-top: auto;
+}
 .welcome-title {
   margin: 0;
   font-family: var(--font-prose);
@@ -3796,9 +3820,12 @@ input.switch {
 }
 @media (min-width: 900px) {
   .welcome-layout {
-    flex-direction: row;
-    align-items: center;
     justify-content: center;
+  }
+  .welcome-inner {
+    flex-direction: row;
+    /* Both columns end on the same edge; the card grows to the brand stack (ADR 0035). */
+    align-items: stretch;
     gap: calc(var(--space-8) * 2);
     max-width: 960px;
   }
@@ -3808,11 +3835,18 @@ input.switch {
   }
   .welcome-brand .hero .brand-mark img,
   .welcome-brand .hero .brand-mark svg {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
   }
   .welcome {
     flex: 0 0 420px;
+  }
+  /* The card's own foot: the actions sit on the bottom edge, so the extra height reads as
+     space under the fields rather than a gap beneath the card. */
+  .welcome-foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
   }
 }
 /* Small phones (the landing's 420 px tier): tighten the horizontal rhythm, never the type. */

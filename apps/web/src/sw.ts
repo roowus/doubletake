@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { BRAND } from '@doubletake/shared';
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 
@@ -78,8 +79,8 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(p.title, {
       body: p.body,
       tag: p.tag,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: BRAND.png192,
+      badge: BRAND.png192,
       data: { url: p.url, chatId: p.chatId },
     }),
   );
