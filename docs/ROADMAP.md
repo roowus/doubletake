@@ -156,6 +156,10 @@ filler-only caption track. M3 acceptance is complete.
   leaned on a `--border` to `--border-strong` recolour (1.3:1, invisible). Their wrappers now
   take the global ring, and `audit:focus` walks nine routes in both themes so a control with no
   visible cue fails CI.
+- ✅ Motion preference checked by script. The `.status` pulse ignored the in-app Appearance
+  switch, and `.atab.live::after` pulsed forever under `reduce`; `scripts/check-motion.mjs` now
+  fails `pnpm check` unless every animated selector is switched off by both the OS setting and
+  the in-app override.
 - Acceptance: `pnpm check` and `python3 scripts/check-links.py` green, `audit:mobile` reports zero
   findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
   typeface or preview harness left in the tree.

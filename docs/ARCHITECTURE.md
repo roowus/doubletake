@@ -100,7 +100,8 @@ workers/media     Python 3.12 (uv): download, transcribe, OCR, frames, comments
 docs/             this file, adr/, guides
 design-system/    doubletake/MASTER.md: PWA experience principles, tokens, component rules;
                   doubletake/tokens.json: generated mirror of the stylesheet tokens
-scripts/          doctor.sh, dev.sh, install-service.sh, check-links.py, check-tokens.mjs
+scripts/          doctor.sh, dev.sh, install-service.sh, check-links.py, check-tokens.mjs,
+                  check-motion.mjs
 ```
 
 Toolchain: Node 22, pnpm 10, TypeScript 5 strict, Fastify 5, drizzle-orm + better-sqlite3
@@ -327,7 +328,15 @@ JS-set offsets are allow-listed by prefix), on `index.html`'s `theme-color` meta
 `design-system/doubletake/tokens.json`. That file is generated (`node
 scripts/check-tokens.mjs --write`), never edited: it mirrors every token in both themes for
 tooling. A literal that must exist carries a `tokens-lint-ignore` comment with its reason, or
-sits inside a `tokens-lint-ignore-start` / `-end` region. There is no separate preview harness
+sits inside a `tokens-lint-ignore-start` / `-end` region.
+
+**Motion enforcement.** `scripts/check-motion.mjs` (also in `pnpm check` and CI) parses
+`styles.css` for every rule that sets `animation:` and requires a matching `animation: none`
+under *both* switches: `@media (prefers-reduced-motion: reduce)` for the OS setting and
+`:root[data-motion="reduce"]` for the in-app Appearance override. Transitions are out of scope
+because the `--dur*` tokens collapse to 1ms globally. It earned its place immediately: three
+animations honoured only one switch (`.status.*::before` had no in-app override,
+`.atab.live::after` had neither and pulsed forever under `reduce`). There is no separate preview harness
 any more: the built app served by `e2e/fixture-server.mjs` is what a change is looked at in, and
 the Playwright suite below is what pins it (ADR 0034 retired `design-lab/`).
 

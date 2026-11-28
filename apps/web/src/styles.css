@@ -1263,6 +1263,14 @@ a.chip:hover {
     animation: none;
   }
 }
+/* The in-app switch is its own path: someone can turn motion off in Appearance while the OS is
+   still animating everything else, so the media query alone is not enough. Every animated
+   selector carries both, and scripts/check-motion.mjs fails the build if one stops doing so. */
+:root[data-motion="reduce"] .status.extracting::before,
+:root[data-motion="reduce"] .status.researching::before,
+:root[data-motion="reduce"] .status.classifying::before {
+  animation: none;
+}
 
 /* ---- Inbox --------------------------------------------------------------- */
 /* The lab's rhythm: the title, a 22 px breath, the search field, 26 px before the first section
@@ -2421,6 +2429,16 @@ button.danger.solid {
   border-radius: 50%;
   background: var(--warn);
   animation: pulse 1.2s ease-in-out infinite;
+}
+/* The dot is the only other infinite pulse besides .status, and it was missed: an endless
+   throb under `reduce` is exactly what the setting exists to stop. */
+@media (prefers-reduced-motion: reduce) {
+  .atab.live::after {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] .atab.live::after {
+  animation: none;
 }
 .atab-indicator {
   position: absolute;

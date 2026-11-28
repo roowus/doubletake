@@ -23,6 +23,8 @@ jobs:
       - run: pnpm test
       - name: design tokens (no raw colours, ink parity, chrome colours)
         run: node scripts/check-tokens.mjs
+      - name: motion preference (every animation can be switched off)
+        run: node scripts/check-motion.mjs
       - name: brand icons (rasters match icon.svg, no hard-coded icon paths)
         run: node scripts/build-icons.mjs --check
   python:
