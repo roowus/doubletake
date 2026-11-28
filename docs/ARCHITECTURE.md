@@ -338,9 +338,9 @@ the Playwright suite below is what pins it (ADR 0034 retired `design-lab/`).
 hand-written fixtures; the chat is `apps/server/test/fixtures/rich-answer.md`, so the GFM
 table, the ```chart bar chart and the ```mermaid flowchart are exercised end to end, including
 the lazy Mermaid chunk and the SVG sanitizer. `visual.spec.ts` opens Inbox, the filter sheet,
-Library, the chat with its printed evidence report and detail sheet, Compose, Settings,
-Appearance and Welcome in three projects (phone 390×844 light and dark at 2×, desktop
-1280×860 light), asserts the key content
+Library (the hub: the To do row and the two doors), the chat with its printed evidence report
+and detail sheet, Compose, Settings, Appearance and Welcome in three projects (phone 390×844
+light and dark at 2×, desktop 1280×860 light), asserts the key content
 is present, then `toHaveScreenshot` (`maxDiffPixelRatio: 0.01`, animations disabled). Snapshots
 are rendered on Linux only (`ignoreSnapshots` elsewhere unless `E2E_SNAPSHOTS=1`), committed
 under `e2e/__screenshots__/` and compared by the `web-visual` CI job; to re-record them run

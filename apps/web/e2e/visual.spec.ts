@@ -33,7 +33,10 @@ test('inbox filter sheet', async ({ page }) => {
 
 test('library', async ({ page }) => {
   await open(page, '/library');
-  await expect(page.getByRole('link', { name: /Places/ })).toBeVisible();
+  // The hub is a table of contents: the saved list, then two doors.
+  await expect(page.getByRole('link', { name: /To do/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Things/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Collections/ })).toBeVisible();
   await expect(page).toHaveScreenshot('library.png', { fullPage: true });
 });
 
