@@ -58,6 +58,13 @@
      different ink at chip size (the two are 1.2:1 apart, i.e. distinguishable side by side). */
   --accent-2: #7d5a10;
   --accent-2-soft: rgba(125, 90, 16, 0.12);
+  /* Ink for coloured *text* (errors, verdicts, deltas). Distinct from --ok/--warn/--err, which
+     stay the fill colour for dots, bars and solid buttons. A chip tints its own background with
+     its ink (13–16 % of itself), and at that mix the fill colours only reach 3.2–4.1:1 on paper,
+     so small text on a chip uses these darker steps (>= 4.8:1 on every surface, chip or not). */
+  --ok-ink: #245c2e;
+  --warn-ink: #6e4b00;
+  --err-ink: #99211a;
   --ok: #2f7a3d;
   --warn: #9a6a00;
   --err: #b3261e;
@@ -221,6 +228,9 @@ body::before {
     --accent-text: #f2a984;
     --accent-2: #e2b53c;
     --accent-2-soft: rgba(226, 181, 60, 0.16);
+    --ok-ink: #6ccf7b;
+    --warn-ink: #e2b53c;
+    --err-ink: #ff7b6e;
     --ok: #6ccf7b;
     --warn: #e2b53c;
     --err: #ff7b6e;
@@ -264,6 +274,9 @@ body::before {
   --accent-text: #f2a984;
   --accent-2: #e2b53c;
   --accent-2-soft: rgba(226, 181, 60, 0.16);
+  --ok-ink: #6ccf7b;
+  --warn-ink: #e2b53c;
+  --err-ink: #ff7b6e;
   --ok: #6ccf7b;
   --warn: #e2b53c;
   --err: #ff7b6e;
@@ -478,11 +491,11 @@ button.ghost:hover {
   color: var(--text);
 }
 button.danger {
-  color: var(--err);
+  color: var(--err-ink);
 }
 button.danger:hover {
   border-color: var(--err);
-  color: var(--err);
+  color: var(--err-ink);
 }
 button.icon {
   width: var(--tap);
@@ -597,7 +610,7 @@ select {
   color: var(--text-muted);
 }
 .error {
-  color: var(--err);
+  color: var(--err-ink);
 }
 .field .error {
   font-size: var(--text-sm);
@@ -1200,8 +1213,11 @@ a.chip:hover {
   font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
+  /* --c is the fill (dot), --c-ink the text: the label sits on a 16 % tint of its own colour,
+     where the fill alone reads at ~3.3:1 on paper. */
   --c: var(--text-muted);
-  color: var(--c);
+  --c-ink: var(--text);
+  color: var(--c-ink);
   background: color-mix(in srgb, var(--c) 16%, transparent);
 }
 .status::before {
@@ -1215,6 +1231,7 @@ a.chip:hover {
 .status.researching,
 .status.classifying {
   --c: var(--warn);
+  --c-ink: var(--warn-ink);
 }
 .status.extracting::before,
 .status.researching::before,
@@ -1224,12 +1241,15 @@ a.chip:hover {
 .status.answered,
 .status.done {
   --c: var(--ok);
+  --c-ink: var(--ok-ink);
 }
 .status.failed {
   --c: var(--err);
+  --c-ink: var(--err-ink);
 }
 .status.capped {
   --c: var(--warn);
+  --c-ink: var(--warn-ink);
 }
 @keyframes pulse {
   50% {
@@ -1694,7 +1714,7 @@ button.danger.solid {
   opacity: 0.5;
 }
 .menu-item.danger {
-  color: var(--err);
+  color: var(--err-ink);
 }
 .menu-item.danger > svg {
   color: inherit;
@@ -2067,7 +2087,7 @@ button.danger.solid {
   margin-top: 2px;
 }
 .turn.system.error {
-  color: var(--err);
+  color: var(--err-ink);
 }
 /* The answer is the page: no rule beside it, no label above it (ADR 0034). While a run is
    live the skeleton is the only signal it needs. */
@@ -2387,7 +2407,7 @@ button.danger.solid {
 }
 .atab.live .n,
 .atab.live::after {
-  color: var(--warn);
+  color: var(--warn-ink);
 }
 .atab.live::after {
   content: "";
@@ -2561,21 +2581,28 @@ button.danger.solid {
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  /* Same split as .status: --c fills the 13 % tint behind the word, --c-ink colours the word
+     itself. At 9.5 px a fill-coloured label reads 3.2:1 on paper; the ink steps clear 4.8. */
   --c: var(--text-muted);
-  color: var(--c);
+  --c-ink: var(--text);
+  color: var(--c-ink);
   background: color-mix(in srgb, var(--c) 13%, transparent);
 }
 .verdict.true {
   --c: var(--ok);
+  --c-ink: var(--ok-ink);
 }
 .verdict.false {
   --c: var(--err);
+  --c-ink: var(--err-ink);
 }
 .verdict.mixed {
   --c: var(--warn);
+  --c-ink: var(--warn-ink);
 }
 .verdict.unverified {
   --c: var(--text-muted);
+  --c-ink: var(--text-muted);
 }
 
 /* The sources report: one row per distinct URL, with the claim numbers that cite it. */
@@ -2754,7 +2781,7 @@ button.danger.solid {
 .run-error {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
-  color: var(--err);
+  color: var(--err-ink);
   overflow-wrap: anywhere;
 }
 .run .timeline {
@@ -3021,10 +3048,10 @@ button.danger.solid {
   margin-top: 2px;
 }
 .md figure.chart .stat .delta.up {
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .md figure.chart .stat .delta.down {
-  color: var(--err);
+  color: var(--err-ink);
 }
 .md figure.chart table.chart-table {
   margin: 8px 0 0;
@@ -3075,7 +3102,7 @@ button.danger.solid {
   color: var(--text);
 }
 .timeline .ev.error {
-  color: var(--err);
+  color: var(--err-ink);
 }
 
 /* ---- Sources ------------------------------------------------------------- */
@@ -3448,7 +3475,7 @@ button.srow:hover {
 .srow.danger,
 .srow.danger .srow-icon,
 .srow.danger .srow-chev {
-  color: var(--err);
+  color: var(--err-ink);
 }
 .dot {
   flex: 0 0 8px;
@@ -3725,7 +3752,7 @@ input.switch {
   color: var(--text-muted);
 }
 .msg-inline.err {
-  color: var(--err);
+  color: var(--err-ink);
 }
 
 /* ---- Welcome -------------------------------------------------------------- */

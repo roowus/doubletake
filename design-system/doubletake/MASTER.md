@@ -113,7 +113,8 @@ a neutral black shadow over a warm surface reads grey.
 | `--accent-text` | `#9c3d25` (6.2:1) | `#f2a984` (9.0:1) | links, accent text on surfaces |
 | `--accent-soft` | accent @ 11% | accent @ 16% | pressed chips, selected rows |
 | `--accent-2` | `#7d5a10` ochre | `#e2b53c` | tags on the answer page, entity nodes in the graph — never buttons |
-| `--ok` / `--warn` / `--err` | `#2f7a3d` / `#9a6a00` / `#b3261e` | `#6ccf7b` / `#e2b53c` / `#ff7b6e` | claim verdicts, run status, destructive |
+| `--ok` / `--warn` / `--err` | `#2f7a3d` / `#9a6a00` / `#b3261e` | `#6ccf7b` / `#e2b53c` / `#ff7b6e` | fills: dots, bars, solid destructive buttons |
+| `--ok-ink` / `--warn-ink` / `--err-ink` | `#245c2e` / `#6e4b00` / `#99211a` (all >= 4.8:1) | `= --ok` / `= --warn` / `= --err` | coloured **text**: errors, verdict words, deltas, destructive labels |
 | `--focus` | `= --accent` | `= --accent` | focus ring — the ring only, never a radius |
 | `--scrim` | `rgba(28,27,24,.45)` | `rgba(0,0,0,.6)` | behind sheets and menus |
 | `--chart-1…8` | clay, ochre, slate, ochre-deep, plum, teal, brick, olive | lighter variants | chart series and legend swatches |
@@ -127,9 +128,13 @@ from the accent, i.e. clearly a different chip when the two are side by side.
 control to `--radius-sm` the moment it was focused, which read as the control changing shape
 under the cursor.
 
-Status tints use the status colour at 12–16 % alpha as background with the full colour as
-text. Charts never rely on colour alone: every series is also named in the legend and in a
-visually hidden data table.
+Status and verdict chips tint their background with the fill colour at 13–16 % alpha and
+colour the word with the matching `-ink` step. Using the fill for both read badly on paper: the
+tint lifts the background toward the fill, so `--warn` as text on its own 13 % tint measured
+3.2:1 and `--ok` 3.5:1, under the 4.5:1 that a 9.5 px label needs. Ink dark enough to clear the
+tint is also dark enough on bare paper, so one step serves both. Dark theme is already 5+:1 on
+its tints, so its ink steps equal the fills. Charts never rely on colour alone: every series is
+also named in the legend and in a visually hidden data table.
 
 ## 3. Typography
 

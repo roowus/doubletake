@@ -31,6 +31,14 @@ report at the foot of the page.
   #9c3d25`, `--accent-2 #7d5a10`, `--radius-md 18px`, warm-tinted shadows. Ink moves to
   `--bg #17130e`, `--surface #201b15`, `--surface-2 #282218`, `--accent #e8865f`, with the
   same shape. Both dark token blocks stay byte-identical, as ADR 0033 requires.
+- **Colour has two steps: a fill and an ink.** `--ok`/`--warn`/`--err` keep their job as fills
+  (dots, bars, solid destructive buttons, chart series). Text that carries the same colour
+  reads from `--ok-ink`/`--warn-ink`/`--err-ink` instead. A status or verdict chip tints its
+  background with its fill at 13–16 % and colours the word with the ink, and on paper the fill
+  alone could not do both jobs: on its own tint `--warn` measured 3.2:1 and `--ok` 3.5:1,
+  under the 4.5:1 a 9.5 px label needs. The ink steps are dark enough to clear the tint and
+  bare paper alike (>= 4.8:1 everywhere on paper). Ink theme already reads 4.75:1 or better, so
+  its ink steps equal its fills.
 - **One typeface: Figtree**, bundled from `@fontsource-variable` (latin subset) and used for
   both interface and prose. Newsreader and Instrument Sans are removed as dependencies.
   JetBrains Mono stays for meta and code only.
@@ -70,6 +78,10 @@ report at the foot of the page.
 - **Let the client soften prose that has a `false` claim.** Rejected: deterministic text
   rewriting would mangle sentences it cannot parse, and it hides the model's mistake instead
   of showing it. Better to make the model state the caveat and keep the claim visible.
+- **Darken `--ok`/`--warn`/`--err` until they pass as chip text.** Rejected: those three are
+  also fills and chart-series colours, and a step dark enough to read on a 13 % tint of itself
+  is too dark to read as a fill. Splitting fill from ink leaves both jobs with the right
+  value, and costs one token per colour.
 - **Keep `design-lab/` as a component preview.** Rejected for now: it duplicates markup and CSS
   (including its own Google Fonts imports past the precache), and the Playwright suite already
   renders real screens at three viewports against fixture data. A preview harness can return
