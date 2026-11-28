@@ -356,12 +356,16 @@ series, and Mermaid is initialised with both the top-level and the `flowchart` `
 false`, because Mermaid 11 shape renderers read the top-level flag and otherwise emit node
 labels as `<foreignObject>`, which the sanitizer strips.
 
-Screens: **Library** tab (`pages/Library.tsx`): entity kinds and the map as tiles with counts
-(the counts come from the seeded `entity:<kind>` auto collections, so the page costs two
-requests), the owner's manual lists and saved searches then the non-empty category collections
-as tiles, a **New collection** form, and every tag in use as an alphabetical list with counts;
-each tile opens the filtered inbox (`/?collection=`, `/?tag=`) or the entity view. Above the
-tiles sits the **To do** row (open count, the first few titles as a hint) that opens the
+Screens: **Library** (`pages/Library.tsx`) is a hub, not a list: the page title, a one-line
+lede, the **To do** row, then two `.hub-card` doors, **Things** (`/library/things`,
+`pages/Things.tsx`) and **Collections** (`/library/collections`, `pages/Collections.tsx`), so
+neither half of the old single page buries the other (ADR 0034). **Things** is entity kinds and
+the map as tiles with counts (the counts come from the seeded `entity:<kind>` auto collections,
+so the page costs one request beyond the shell) plus **Map of everything**; zero-count kinds
+stay visible but quiet. **Collections** holds the owner's manual lists and saved searches, then
+the non-empty category collections as tiles, then every tag in use as an alphabetical list with
+counts, with the **New collection** action on the **Yours** section header; each tile opens the
+filtered inbox (`/?collection=`, `/?tag=`) or the entity view. The **To do** row (open count, the first few titles as a hint) that opens the
 **saved list** `/todo` (`pages/Todo.tsx`, [ADR 0031](adr/0031-todo-list.md)): one row per
 entry with a tick button, the kind glyph, the title linking out when the thing has a URL, the
 note in the prose face, the attributes that matter for the kind, a link back to the source
@@ -383,12 +387,12 @@ status are applied client-side on the summaries. Filters live in the URL (`?tag=
 inbox. The list itself is split into an **Unread** section and the rest under mono uppercase
 section labels, each row a 30 px glyph tile, the title at `--text-md`, a mono meta line
 (status while a run is working or has failed, category, up to three tags in ochre) and the age
-with an unread count. Collections are managed from the Library tab: each tile has an overflow menu
+with an unread count. Collections are managed from the Collections page: each tile has an overflow menu
 (`components/Menu.tsx`, Base UI Menu) with hide, **share** as a read-only page whose link is
 copied to the clipboard ([ADR 0025](adr/0025-shareable-collection-pages.md)) and delete, the
 latter behind an alert dialog (`components/Confirm.tsx`); the **New collection** form creates a
 manual list or a saved search with a live match count.
-The Library tab also links to the
+The Things page also links to the
 **entity views** `/entities/<kind>` (kind chips, a filter field, one card per entity with the
 name, icon links to the web page and to Maps, attributes as a definition list and a footer
 linking back to the chat it came from; places, recipes, products, tools, tips, media, people,

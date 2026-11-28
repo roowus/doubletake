@@ -17,7 +17,7 @@ const TABS: Tab[] = [
     to: '/library',
     label: 'Library',
     icon: 'library',
-    match: /^\/(library|entities\/.*|map|todo)$/,
+    match: /^\/(library(\/.*)?|entities\/.*|map|graph|todo)$/,
   },
   { to: '/compose', label: 'Add', icon: 'plus', match: /^\/(compose|share)$/ },
   { to: '/settings', label: 'Settings', icon: 'settings', match: /^\/settings(\/.*)?$/ },

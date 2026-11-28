@@ -1,22 +1,31 @@
-# Library (`/library`, `pages/Library.tsx`; entity view `pages/Entities.tsx`; map `pages/MapView.tsx`)
+# Library (`/library`, `pages/Library.tsx`; Things `pages/Things.tsx`; Collections
+`pages/Collections.tsx`; entity view `pages/Entities.tsx`; map `pages/MapView.tsx`)
 
 Overrides [MASTER](../MASTER.md) for browsing what the answers have produced.
 
-**Job.** Hold everything that used to be a chip row: entity kinds, collections and tags, as
-things you can open, not filters you have to remember.
+**Job.** Hold everything that used to be a chip row, split so neither half buries the other.
 
-**Layout, top to bottom.**
-0. **To do** row — the owner's saved list, see [todo](todo.md). A full-width row with the
-   accent rule, open count and a hint of the first titles, opening `/todo`.
-1. **Things** — tiles for the entity kinds with counts (Places, Recipes, Products, Tools,
-   Tips, Media, People, Events) and a **Map** tile. Counts come from the seeded
-   `entity:<kind>` auto collections so the page costs two requests. Zero-count kinds are shown
-   muted, not hidden, so the owner learns what can appear.
-2. **Collections** — the owner's manual lists and saved searches first, then non-empty
-   category collections; each tile has an overflow menu (rename, share page, hide, delete with
-   Confirm). A **New collection** form sits at the end of the grid.
-3. **Tags** — every tag in use, alphabetical, with counts, as a plain list (not chips) so a
-   long tail stays scannable.
+**Hub, top to bottom** (ADR 0034).
+0. `h1.page-title` **Library**, then one muted `.lede` line saying how the page is sorted.
+1. **To do** row — the owner's saved list, see [todo](todo.md). A full-width row with the
+   open count and a hint of the first titles, opening `/todo`.
+2. **Two doors**, `.hub-card` each (glyph, title, one line, chevron), in a `.hub` grid that is
+   one column below 720 px and two above: **Things** → `/library/things`, **Collections** →
+   `/library/collections`. The hub makes no count requests beyond To do; the sub-pages own theirs.
+
+**Things** (`/library/things`). Back arrow and `Things` with the total as a `.count-badge`
+inside the `h1`, then a lede, then one tile per entity kind (Places, Recipes, Products, Tools,
+Tips, Media, People, Events) plus **Map** and **Map of everything**. Counts come from the
+seeded `entity:<kind>` auto collections, so the page costs one request. Zero-count kinds are
+shown quiet (`.tile.quiet`: transparent, no shadow), not hidden, so the owner learns what can
+appear and the grid does not change shape as the library fills.
+
+**Collections** (`/library/collections`). Back arrow, title, lede, then **Yours**, **Categories**
+(only when non-empty) and **Tags**. Each group is a `.section-head`: the mono uppercase label on
+the left, and on **Yours** the **New collection** button on the right (outside the authoring
+form's own Cancel/Create). Each collection tile carries an overflow menu (share page, hide,
+delete with Confirm); tags are a plain indexed `.taglist`, not chips, so a long tail stays
+scannable.
 
 Tiles: `--surface`, hairline border, `--radius-md`, icon top-left, label in the sans at 17 px,
 count in mono bottom-right. Two columns on phones, three from 768 px, four on desktop.

@@ -17,12 +17,14 @@ import {
   takePendingShare,
 } from './native';
 import { Chat } from './pages/Chat';
+import { Collections } from './pages/Collections';
 import { Compose } from './pages/Compose';
 import { ENTITY_KINDS, Entities } from './pages/Entities';
 import { Inbox } from './pages/Inbox';
 import { Library } from './pages/Library';
 import { Login } from './pages/Login';
 import { Settings } from './pages/Settings';
+import { Things } from './pages/Things';
 import { Todo } from './pages/Todo';
 import { Welcome } from './pages/Welcome';
 import { navigate, usePath } from './router';
@@ -175,6 +177,8 @@ export function App() {
       />
     );
   else if (url.pathname === '/library') page = <Library />;
+  else if (url.pathname === '/library/things') page = <Things />;
+  else if (url.pathname === '/library/collections') page = <Collections />;
   else if (url.pathname === '/todo') page = <Todo />;
   else if (settingsMatch) page = <Settings section={settingsMatch[1]} />;
   else if (url.pathname === '/map')
