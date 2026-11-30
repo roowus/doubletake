@@ -64,10 +64,11 @@ tailscale serve --bg --https=8444 http://127.0.0.1:7591
 The site block must be `:7591` (or any port-only address), not `127.0.0.1:7591`: a site keyed
 to a host answers an empty `200` for every other `Host` header, and `tailscale serve` forwards
 the tailnet hostname, so the address form decides whether the preview renders at all. Taking it
-down is `tailscale serve --https=8444 off`; production is unaffected either way. To undo a
-candidate that already went to production, keep the previous `dist` at `/srv/doubletake-revert`
-and copy it back over `apps/web/dist` (the service worker reloads claimed pages once it sees
-the new stamp).
+down is `tailscale serve --https=8444 off`; production is unaffected either way.
+`apps/web/scripts/preview-deploy.sh` does the whole cycle on the host: `on`/`off` for the
+preview, `promote` to save the live `dist` to `/srv/doubletake-revert` and copy the candidate
+over it, `revert` to put the saved one back, and `status` to print the build stamp in each tree.
+After a revert the service worker claims the page and reloads it once.
 
 ### Push notifications
 - **Web Push** works out of the box: the server generates a VAPID key pair on first boot and
