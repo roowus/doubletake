@@ -511,6 +511,16 @@ button.small {
   padding: 0 var(--space-3);
   font-size: var(--text-sm);
 }
+/* A `.small` button is visually light, but its tap area still has to clear 44 px on a phone.
+   The pseudo-element adds the ring without changing the painted height or the row's rhythm. */
+button.small {
+  position: relative;
+}
+button.small::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
 button.block {
   width: 100%;
 }
@@ -1753,6 +1763,13 @@ button.danger.solid {
   min-height: 36px;
   color: var(--text-muted);
 }
+/* Same 44 px tap floor as every other control, without enlarging the visible glyph: the button
+   sits in a card corner and a 44 px hit box drawn at that size would crowd the title. */
+.tile-wrap .tile-menu::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
 
 /* ---- Compose / forms ------------------------------------------------------ */
 .form-actions {
@@ -1792,13 +1809,20 @@ button.danger.solid {
      could not wrap and the button refused to shrink). Let it shrink, and let the row wrap. */
   min-width: min(140px, 100%);
 }
+/* The one control on the Add page that was not in the app's voice: it alone set a *label* in
+   mono, so "Default brain" read as terminal output next to a Figtree "Research" button. Mono is
+   for meta (a time, a cost, a count), not for a picker's current value. Size and a neutral
+   border make it read as a peer of the primary it sits beside. */
 .brain-pick {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
-  max-width: 60%;
+  font-weight: 500;
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  max-width: 55%;
 }
 .brain-pick > span {
   overflow: hidden;
@@ -2037,6 +2061,14 @@ button.danger.solid {
   white-space: nowrap;
   color: var(--text-muted);
   text-decoration: none;
+  /* The source host is a real link out, and 18 px of text is not a tap target. The ring leaves
+     the mono meta line's rhythm alone while giving it 44 px of height. */
+  position: relative;
+}
+.m-source a::after {
+  content: "";
+  position: absolute;
+  inset: -13px 0;
 }
 .m-source a:hover {
   color: var(--text);
@@ -2290,9 +2322,18 @@ button.danger.solid {
   background: transparent;
   color: var(--text-muted);
   flex: 0 0 auto;
+  position: relative;
   transition:
     color var(--dur) var(--ease),
     background var(--dur) var(--ease);
+}
+/* The 32 px box is right beside a line of text and would look heavy at 44; the tap area is
+   what has to be 44. An invisible pseudo-element supplies it without moving the glyph, the
+   same trick the switch and the tag chips use. */
+.thing-save::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 .thing-save:hover,
 .thing-save:focus-visible {
@@ -2641,13 +2682,16 @@ button.danger.solid {
   margin: 0;
   padding: 0;
 }
+/* 12 px block padding, not 8: at 8 the row measured 36 px tall, under the 44 px tap floor,
+   and each row is a link out to the source. */
 .srclist li {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--border);
   min-width: 0;
+  min-height: var(--tap);
 }
 .srclist li:last-child {
   border-bottom: 0;
@@ -2877,7 +2921,9 @@ button.danger.solid {
 }
 .composer textarea {
   flex: 1;
-  min-height: 32px;
+  /* The bar is the visual field, but the textarea is what a thumb lands on, so it carries the
+     44 px floor itself rather than relying on the wrapper's padding. */
+  min-height: var(--tap);
   max-height: 160px;
   padding: 6px 0;
   border: 0;
@@ -2974,6 +3020,13 @@ button.danger.solid {
   width: 100%;
   height: auto;
   max-height: 420px;
+}
+/* Mermaid writes its own `max-width: <natural>px` inline, so a diagram narrower than the card
+   sat flush left with all the slack on the right (a flow chart drew 291 px inside a 334 px
+   content box). Centre whatever width it picks; the chart renderer draws to the full width, so
+   the rule is a no-op there. */
+.md figure.mermaid > svg {
+  margin-inline: auto;
 }
 .md figure.chart .grid {
   stroke: var(--border);
@@ -3274,6 +3327,14 @@ details.card > summary + .md {
   min-width: 0;
   flex: 1;
   color: var(--text-muted);
+  /* The link out to the chat it came from measured 18 px tall. A thumb target of 44 without
+     inflating the card footer, same pseudo-element ring as .thing-save. */
+  position: relative;
+}
+.entity .foot a::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
 }
 .entity .foot time {
   flex: 0 0 auto;
@@ -3359,6 +3420,24 @@ details.card > summary + .md {
 .map .leaflet-bar {
   border-color: var(--border);
   box-shadow: var(--shadow-sm);
+}
+/* Leaflet ships a 30 px zoom button, which is the app's only control under the tap floor and
+   one of the few it expects a thumb to hunt for on a phone. 44 px, the same as every other
+   icon control. */
+/* Leaflet's own `.leaflet-touch .leaflet-bar a` sets the 30 px size, and `.leaflet-touch` sits
+   on the `.map` element itself, so the selector is compound (`.map.leaflet-touch`), not a
+   descendant. A descendant selector silently never matched. */
+.map.leaflet-touch .leaflet-bar a.leaflet-control-zoom-in,
+.map.leaflet-touch .leaflet-bar a.leaflet-control-zoom-out {
+  width: var(--tap);
+  height: var(--tap);
+  line-height: var(--tap);
+}
+.map .leaflet-bar a:first-child {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.map .leaflet-bar a:last-child {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 /* ---- Settings ------------------------------------------------------------ */
@@ -4129,9 +4208,15 @@ input.switch {
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.hub-go {
+/* One chevron colour for every "this row opens something" affordance. Three had drifted: the
+   settings rows used --text-muted, the To do row inherited --text, and these cards used
+   --border-strong, which at 18 px on paper read as a smudge rather than an affordance. No
+   script asserts this; the visual baselines are what would catch a new colour creeping in, so
+   a row added to any of these groups belongs in the same rule. */
+.hub-go,
+.todo-row > svg:last-child {
   flex: 0 0 auto;
-  color: var(--border-strong);
+  color: var(--text-muted);
 }
 .taglist {
   list-style: none;

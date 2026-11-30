@@ -364,9 +364,17 @@ them run the workflow by hand with `update_snapshots=true`, download the `web-sn
 artifact and commit it. A committed `*-phone-dark.png` that hashes equal to its light twin is a
 bug in the suite, not a coincidence. Before the snapshots the same job runs
 `pnpm --filter @doubletake/web audit:mobile` (`apps/web/scripts/audit-mobile.mjs`): Chromium at
-320 and 390 wide in paper and ink over eight routes (seeded the same way, and it fails if a
+320 and 390 wide in paper and ink over fourteen routes (seeded the same way, and it fails if a
 route's `--bg` is not the theme under test), failing on horizontal scroll, a control under
-40 px tall or 24 px wide, or text clipped with no ellipsis (deliberate ellipsis is a note). It
+40 px tall or 24 px wide, or text clipped with no ellipsis (deliberate ellipsis is a note). A
+control counts as 40 px if its own box, its wrapping row, or an absolutely-positioned `::before`
+/ `::after` reaches that height, because an invisible pseudo-element is how this codebase gives
+a small glyph a tap ring without moving it (`.thing-save`, the tag chips, `button.small`). Two
+cases are exempt: a disabled control cannot be tapped, and a link inside a sentence is exempt
+under WCAG 2.5.8, detected by a non-empty text node beside the link in its parent or
+grandparent. The route list is the whole lesson: the first version visited eight routes, so the
+32 px save button on a chat and the 36 px overflow menu on collections sat on pages it never
+opened and it reported clean while they shipped. It
 needs no Linux rendering, so it also catches a narrow-width break locally before a snapshot is
 re-recorded. Next comes `pnpm --filter @doubletake/web audit:radius`
 (`apps/web/scripts/audit-radius.mjs`): ten routes at 390 and 1280 in paper and ink, measuring

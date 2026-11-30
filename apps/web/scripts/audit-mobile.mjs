@@ -8,15 +8,24 @@ import { chromium } from '@playwright/test';
 const server = spawn('node', ['e2e/fixture-server.mjs'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 1200));
 
+// The chat and collections pages are on this list because that is where the small targets
+// were: a 32 px save button and a 36 px overflow menu lived on routes the audit never opened,
+// so it reported clean while they shipped. Every route a tab or a card can reach belongs here.
 const ROUTES = [
   { name: 'welcome', path: '/welcome', auth: false },
   { name: 'login-hosted', path: '/login', auth: false, hosted: true },
   { name: 'inbox', path: '/', auth: true },
+  { name: 'chat', path: '/chat/01M1WPFIXTURE0000000000001', auth: true },
   { name: 'library', path: '/library', auth: true },
+  { name: 'library-things', path: '/library/things', auth: true },
+  { name: 'library-collections', path: '/library/collections', auth: true },
+  { name: 'entities', path: '/entities/place', auth: true },
   { name: 'compose', path: '/compose', auth: true },
   { name: 'settings', path: '/settings', auth: true },
   { name: 'settings-appearance', path: '/settings/appearance', auth: true },
+  { name: 'settings-notifications', path: '/settings/notifications', auth: true },
   { name: 'todo', path: '/todo', auth: true },
+  { name: 'map', path: '/map', auth: true },
 ];
 
 const browser = await chromium.launch();
@@ -79,18 +88,56 @@ for (const width of [390, 320]) {
             t ? ` "${t}"` : ''
           }`;
         };
+        // WCAG 2.5.8 exempts a target "in a sentence, or in a block of text": a source host
+        // inside a line of prose, or a 9.5 px claim mark, cannot be padded to 44 without
+        // breaking the reading. The test is structural: the link shares a flow container with
+        // text that is not the link, i.e. it sits inside a sentence rather than in a box of its
+        // own. A bare link in a card footer does not qualify and is reported.
+        const inProse = (el) => {
+          if (el.tagName !== 'A') return false;
+          const p = el.parentElement;
+          if (!p) return false;
+          if (!/^(P|LI|SPAN|DIV|SUP|FIGCAPTION|EM|STRONG|CITE)$/.test(p.tagName)) return false;
+          // Walk up to a couple of levels: a source host is a bare text node, but a claim mark
+          // sits inside `<sup>` and the flow text lives one level above that.
+          let node = p;
+          for (let i = 0; i < 2 && node; i++) {
+            for (const n of node.childNodes) {
+              if (n.nodeType === 3 && (n.textContent || '').trim().length > 0) return true;
+            }
+            node = node.parentElement;
+          }
+          return false;
+        };
         for (const el of document.querySelectorAll('a, button, input, select, textarea, [role]')) {
           const r = el.getBoundingClientRect();
           if (r.width === 0 || r.height === 0) continue;
           const cs = getComputedStyle(el);
           if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+          // A disabled control cannot be tapped, so the floor does not apply. A rendered
+          // markdown task-list checkbox is disabled by definition (it is a decoration of the
+          // text), and flagging it would only teach people to ignore the gate.
+          if (el.disabled) continue;
+          if (inProse(el)) continue;
           // An element inside a labelled row gets the row's hit area; measure the row instead.
           const row = el.closest('label, .row, .check, .seg, .srow, .segmented, li');
           const rr = row ? row.getBoundingClientRect() : r;
-          // A pseudo-element may also widen the target (e.g. the switch's 44x44 ::before).
-          const before = getComputedStyle(el, '::before');
-          const eh = Number.parseFloat(before.height) || 0;
-          const ew = Number.parseFloat(before.width) || 0;
+          // A pseudo-element may also widen the target: an invisible absolutely-positioned box
+          // is how this codebase gives a small glyph a 44 px tap ring (the switch's ::before,
+          // the tag chip's ::after, .thing-save's ::after). Both pseudos count, or a fix would
+          // pass in one place and fail the gate in another.
+          const box = (which) => {
+            const cs2 = getComputedStyle(el, which);
+            if (cs2.content === 'none') return 0;
+            return {
+              h: Number.parseFloat(cs2.height) || 0,
+              w: Number.parseFloat(cs2.width) || 0,
+            };
+          };
+          const pb = box('::before');
+          const pa = box('::after');
+          const eh = Math.max(pb ? pb.height : 0, pa ? pa.height : 0);
+          const ew = Math.max(pb ? pb.width : 0, pa ? pa.width : 0);
           const h = Math.max(r.height, rr.height, eh);
           const w = Math.max(r.width, rr.width, ew);
           if (h < 40 - 0.5 || w < 24 - 0.5) {
