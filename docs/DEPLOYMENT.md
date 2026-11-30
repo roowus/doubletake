@@ -49,6 +49,26 @@ Gives `https://<machine>.<tailnet>.ts.net` with a valid certificate. Set that as
 `DOUBLETAKE_PUBLIC_URL` (used in QR pairing and push deep links). Install Tailscale on the
 phone and desktop.
 
+### Previewing a build next to the live one
+A phone should be able to try a new bundle without the live app being touched. Serve the
+candidate from its own loopback port behind its own `tailscale serve` port: the origin differs
+from production's, so the service worker, the precache and any `localStorage` state are
+separate, and `/api/*` is proxied to the same server so the data is real.
+
+```sh
+rsync -az --delete apps/web/dist/ <host>:~/doubletake-preview/
+# a second, port-only Caddy site on 127.0.0.1:7591 (root ~/doubletake-preview,
+# /api/* -> 127.0.0.1:7391, try_files fallback to /index.html for client routes)
+tailscale serve --bg --https=8444 http://127.0.0.1:7591
+```
+The site block must be `:7591` (or any port-only address), not `127.0.0.1:7591`: a site keyed
+to a host answers an empty `200` for every other `Host` header, and `tailscale serve` forwards
+the tailnet hostname, so the address form decides whether the preview renders at all. Taking it
+down is `tailscale serve --https=8444 off`; production is unaffected either way. To undo a
+candidate that already went to production, keep the previous `dist` at `/srv/doubletake-revert`
+and copy it back over `apps/web/dist` (the service worker reloads claimed pages once it sees
+the new stamp).
+
 ### Push notifications
 - **Web Push** works out of the box: the server generates a VAPID key pair on first boot and
   keeps it in the database ([ADR 0016](adr/0016-push-keys-and-fcm-http-v1.md)). Set
