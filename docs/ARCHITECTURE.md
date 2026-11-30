@@ -292,7 +292,8 @@ component rules and anti-patterns. The app is a four-tab shell (`components/Shel
 area; hidden on a chat page so the follow-up composer owns the bottom edge) and as a left rail
 with the logo and the wordmark from 900 px, the content column capped at 760 px. The tab bar
 paints `--bg` with no blur: it is fixed, and the translucent 82% treatment it used to share with
-the desktop rail let row titles read through the tab labels on an Android WebView. `navigateWithTransition()`
+the desktop rail let row titles read through the tab labels on an Android WebView
+([ADR 0036](adr/0036-radii-and-chrome-gates.md)). `navigateWithTransition()`
 in `router.tsx` wraps a navigation in the View Transitions API when the browser has it and
 motion is not reduced. Implementation
 conventions that follow from it: all styling lives in `src/styles.css` as CSS custom
@@ -376,7 +377,8 @@ are not a pair. The first version of this check measured only the top-left corne
 a single pair across all ten routes and still reported clean. Two real defects came out of the
 corrected version: the segmented control's inner label was 10 px in a 12 px track (an inset of
 4), and the chat-markdown chart legend dots were being rounded to 2 px against an 18 px card
-they sit 13 px inside. Next comes `pnpm --filter @doubletake/web audit:focus`
+they sit 13 px inside ([ADR 0036](adr/0036-radii-and-chrome-gates.md)). Next comes
+`pnpm --filter @doubletake/web audit:focus`
 (`apps/web/scripts/audit-focus.mjs`): nine authenticated routes in paper and ink, focusing every
 control in document order and failing if neither it nor a wrapper within three levels draws an
 outline or shadow. It exists because the search fields and the chat composer had swapped their
