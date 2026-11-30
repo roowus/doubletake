@@ -143,6 +143,8 @@
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 24px;
+  /* A filled segment inside a 12 px track with a 1 px border and 3 px padding: 12 - 4. */
+  --radius-segment: 8px;
   --radius-pill: 999px;
   --tap: 44px;
   --gutter: var(--space-4);
@@ -1826,7 +1828,9 @@ button.danger.solid {
   justify-content: center;
   min-height: 40px;
   padding: 0 var(--space-2);
-  border-radius: calc(var(--radius-sm) - 2px);
+  /* 2 px left the inner arc 1 px off its track's centre, which reads as a corner drawn by a
+     second hand at this size. The track's padding is the subtraction. */
+  border-radius: var(--radius-segment);
   color: var(--text-muted);
   font-weight: 500;
   font-size: var(--text-sm);

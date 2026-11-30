@@ -14,6 +14,7 @@
     "shots": "node scripts/shots.mjs",
     "audit:mobile": "node scripts/audit-mobile.mjs",
     "audit:focus": "node scripts/audit-focus.mjs",
+    "audit:radius": "node scripts/audit-radius.mjs",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots"
   },

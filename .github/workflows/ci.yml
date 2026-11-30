@@ -66,6 +66,10 @@ jobs:
       # themes, every focusable must draw an outline or shadow itself or on its wrapper.
       - name: focus audit (nine routes, both themes)
         run: pnpm --filter @doubletake/web audit:focus
+      # Two nested rounded corners look wrong unless their arcs share a centre: the inner radius
+      # has to be the outer radius minus its inset, border included. Measured on every corner.
+      - name: concentric radius audit (ten routes, both widths, both themes)
+        run: pnpm --filter @doubletake/web audit:radius
       - if: ${{ inputs.update_snapshots != true }}
         run: pnpm --filter @doubletake/web e2e
       - if: ${{ inputs.update_snapshots == true }}

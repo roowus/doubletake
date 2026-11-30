@@ -101,7 +101,7 @@ docs/             this file, adr/, guides
 design-system/    doubletake/MASTER.md: PWA experience principles, tokens, component rules;
                   doubletake/tokens.json: generated mirror of the stylesheet tokens
 scripts/          doctor.sh, dev.sh, install-service.sh, check-links.py, check-tokens.mjs,
-                  check-motion.mjs
+                  check-motion.mjs, build-icons.mjs
 ```
 
 Toolchain: Node 22, pnpm 10, TypeScript 5 strict, Fastify 5, drizzle-orm + better-sqlite3
@@ -365,7 +365,16 @@ bug in the suite, not a coincidence. Before the snapshots the same job runs
 route's `--bg` is not the theme under test), failing on horizontal scroll, a control under
 40 px tall or 24 px wide, or text clipped with no ellipsis (deliberate ellipsis is a note). It
 needs no Linux rendering, so it also catches a narrow-width break locally before a snapshot is
-re-recorded. Next comes `pnpm --filter @doubletake/web audit:focus`
+re-recorded. Next comes `pnpm --filter @doubletake/web audit:radius`
+(`apps/web/scripts/audit-radius.mjs`): ten routes at 390 and 1280 in paper and ink, measuring
+every rounded, painted box against the nearest rounded painted ancestor it actually sits in. A
+nested pair reads clean only when the inner radius is the outer radius minus its inset, border
+included (`childR = parentR - (border + gap)`); pills are exempt and pairs more than 12 px apart
+are not a pair. The first version of this check measured only the top-left corner, so it examined
+a single pair across all ten routes and still reported clean. Two real defects came out of the
+corrected version: the segmented control's inner label was 10 px in a 12 px track (an inset of
+4), and the chat-markdown chart legend dots were being rounded to 2 px against an 18 px card
+they sit 13 px inside. Next comes `pnpm --filter @doubletake/web audit:focus`
 (`apps/web/scripts/audit-focus.mjs`): nine authenticated routes in paper and ink, focusing every
 control in document order and failing if neither it nor a wrapper within three levels draws an
 outline or shadow. It exists because the search fields and the chat composer had swapped their
@@ -671,8 +680,10 @@ Two details that have bitten us, both now pinned by tests:
 - **Focus must not restyle geometry.** The global `:focus-visible` rule sets the ring only.
   While it also set `border-radius: var(--radius-sm)`, focusing any pill control snapped its
   corners from the pill to 10px — the login fields changed shape the instant you clicked them.
-  `apps/web/scripts/audit-mobile.mjs` covers hit-target and overflow regressions and
-  `apps/web/scripts/audit-focus.mjs` covers the ring itself on every route in both themes.
+  `apps/web/scripts/audit-mobile.mjs` covers hit-target and overflow regressions,
+  `apps/web/scripts/audit-focus.mjs` covers the ring itself on every route in both themes, and
+  `apps/web/scripts/audit-radius.mjs` covers nested corners (an inner radius must be the outer
+  one minus its inset, or the two arcs do not share a centre).
 
 #### Live pairing feedback
 

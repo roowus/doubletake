@@ -160,6 +160,10 @@ filler-only caption track. M3 acceptance is complete.
   switch, and `.atab.live::after` pulsed forever under `reduce`; `scripts/check-motion.mjs` now
   fails `pnpm check` unless every animated selector is switched off by both the OS setting and
   the in-app override.
+- ✅ Nested radii follow the concentric rule, `innerR = outerR - (border + gap)`. `audit:radius`
+  measures all four corners on ten routes at both widths and themes. It found the segmented
+  control's label at 10 px inside a 5 px inset and fixed it to 8; a first version that measured
+  only the top-left corner examined exactly one pair and was discarded.
 - Acceptance: `pnpm check` and `python3 scripts/check-links.py` green, `audit:mobile` reports zero
   findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
   typeface or preview harness left in the tree.

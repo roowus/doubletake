@@ -171,7 +171,8 @@ meta to one, and always in Figtree — the answer title is 600 at `--text-2xl`, 
 ```
 --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
 --space-6: 24px; --space-8: 32px; --space-12: 48px;
---radius-sm: 10px (controls); --radius-md: 18px (cards); --radius-lg: 24px (sheets, groups); --radius-pill: 999px (tag chips only)
+--radius-xs: 10px; --radius-sm: 12px (controls); --radius-md: 18px (cards); --radius-lg: 24px (sheets, groups);
+--radius-segment: 8px (filled label in a 12px+border, 3px-padded track); --radius-pill: 999px (tag chips only)
 --shadow-sm/md: 0 10px 30px -14px rgba(60,45,30,.20), 0 2px 6px -3px rgba(60,45,30,.08)
 --shadow-lg:   0 20px 44px -18px rgba(60,45,30,.26)
 --lift: -2px; --ease-out: cubic-bezier(.22,.9,.3,1)
@@ -186,6 +187,16 @@ lift `--lift` on hover; the landing's `.key-card` does exactly this, and hover c
 as a surface responding to the pointer). Only the settings groups and tiles lift; dense table
 rows do not. Everything sits on the 4/8 rhythm; page gutter 16 px on phones, 24 px from 768 px;
 content column max 760 px; the answer measure is narrower still (68 ch).
+
+**Nested corners share a centre.** When a rounded box sits inside another, the inner radius is
+the outer radius minus its inset from the outer edge, counting the outer border:
+`innerR = outerR - (border + gap)`. The usual phrasing, "outer = inner + gap", is the same rule
+with the border dropped, and it is wrong by that border, which is the whole difference at these
+sizes. A 12 px segment inside a 12 px track with a 1 px border and 3 px padding wants 8, not 9:
+that 1 px is visible at 2x on a phone. A full pill or circle is its own curve and is exempt, and
+a small dot well inside a card is not a nested corner at all. `audit:radius` measures every
+corner of every route against the nearest rounded ancestor and fails on more than 1.5 px of
+drift.
 
 **Section labels are the landing's `.eyebrow`.** Library section titles, settings group titles
 and answer-block group titles all render as mono, uppercase, `letter-spacing: .18em`, in
@@ -319,6 +330,9 @@ second component library.
 - [ ] `pnpm --filter @doubletake/web audit:focus` clean: a ring is an outline or shadow, never a
       border recolour (1.3:1 is invisible). A bare field inside a bordered wrapper puts the ring
       on the wrapper.
+- [ ] `pnpm --filter @doubletake/web audit:radius` clean: every nested pair satisfies
+      `innerR = outerR - (border + gap)`. A control that fills a card's corner at the same
+      radius as the card is the usual mistake.
 - [ ] `prefers-reduced-motion`, `prefers-color-scheme` and the Appearance overrides honoured;
       `node scripts/check-motion.mjs` proves every animation stops under both motion switches
 - [ ] contrast spot-check on any new colour pair, both themes
