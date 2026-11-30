@@ -290,7 +290,9 @@ component rules and anti-patterns. The app is a four-tab shell (`components/Shel
 **Inbox** `/`, **Library** `/library`, **Add** `/compose` and **Settings** `/settings`
 (sections at `/settings/<section>`), drawn as a bottom tab bar on phones (56 px plus the safe
 area; hidden on a chat page so the follow-up composer owns the bottom edge) and as a left rail
-with the logo and the wordmark from 900 px, the content column capped at 760 px. `navigateWithTransition()`
+with the logo and the wordmark from 900 px, the content column capped at 760 px. The tab bar
+paints `--bg` with no blur: it is fixed, and the translucent 82% treatment it used to share with
+the desktop rail let row titles read through the tab labels on an Android WebView. `navigateWithTransition()`
 in `router.tsx` wraps a navigation in the View Transitions API when the browser has it and
 motion is not reduced. Implementation
 conventions that follow from it: all styling lives in `src/styles.css` as CSS custom

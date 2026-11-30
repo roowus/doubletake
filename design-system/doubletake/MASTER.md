@@ -209,7 +209,8 @@ competes with the selected item's own accent.
 
 Four tabs (`components/Shell.tsx`): **Inbox** `/`, **Library** `/library`, **Add** `/compose`,
 **Settings** `/settings`. Phones: bottom tab bar, 56 px plus the safe area, hidden on a chat
-page so the follow-up composer owns the bottom edge. From 900 px: a left rail with the logo and
+page so the follow-up composer owns the bottom edge. The bar is opaque (`--bg`, no blur): it is
+fixed, so a translucent band lets the scrolling rows read through it. From 900 px: a left rail with the logo and
 the "Doubletake" wordmark above the four items, content column capped at 760 px. Active item uses
 `aria-current` and the accent. Back is always a real history step. `navigateWithTransition()`
 wraps list → page navigations in the View Transitions API when present and motion is not

@@ -97,8 +97,10 @@
   /* Inset-field surface: the landing's inputs sit on the deeper paper (--paper-2) rather than on
      the card, which is what makes them read as "fill this in". Alias so a rule never hardcodes. */
   --field-bg: var(--surface-2);
-  /* The landing's public header is a translucent blurred bar over the paper; the app's tab bar
-     and desktop rail use the same treatment. */
+  /* The landing's public header is a translucent blurred bar over the paper. The app's desktop
+     rail does the same, but its fixed phone tab bar takes `--bg` because a blurred translucent
+     band is not opaque enough to hide scrolling rows and the blur is not reliably rendered in
+     an Android WebView. */
   --chrome-bg: rgba(248, 244, 234, 0.82);
   --chrome-blur: blur(10px);
 
@@ -655,17 +657,18 @@ select {
   min-width: 0;
 }
 /* Chrome. The landing's sticky header is a translucent, blurred band over the paper with a
-   hairline that only appears once you scroll; the app's tab bar and desktop rail wear the same
-   surface so the chrome reads as one piece of paper rather than a separate grey bar. */
+   hairline that only appears once you scroll. The app's tab bar wears the same surface but must
+   be opaque: it is fixed, and a blurred 82% panel let row titles read straight through the tab
+   labels on an Android WebView, which looked like the text had smeared rather than being a
+   deliberate glass effect. Paper and ink are their own colours, so there is nothing behind it
+   worth showing. */
 .shell-nav {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 20;
-  background: var(--chrome-bg);
-  backdrop-filter: var(--chrome-blur);
-  -webkit-backdrop-filter: var(--chrome-blur);
+  background: var(--bg);
   border-top: 1px solid var(--border);
   padding: 0 var(--inset-right) var(--inset-bottom) var(--inset-left);
 }
