@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { describe, expect, it } from 'vitest';
 import { ApiError, fetchWithRetry, OFFLINE_MESSAGE } from './api';
 
@@ -47,5 +49,33 @@ describe('fetchWithRetry', () => {
     const impl = (() => Promise.resolve(new Response('nope', { status: 404 }))) as typeof fetch;
     const res = await fetchWithRetry('/api/x', { method: 'GET' }, impl, [1]);
     expect(res.status).toBe(404);
+  });
+});
+
+describe('the asking screen width (ADR 0037)', () => {
+  /** Capture the body of the one request `api` makes, with `window.innerWidth` set. */
+  const posted = async (width: number, run: () => Promise<unknown>): Promise<unknown> => {
+    const seen: unknown[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      seen.push(init?.body === undefined ? undefined : JSON.parse(String(init.body)));
+      return new Response(JSON.stringify({ runId: 'r1' }), { status: 200 });
+    }) as typeof fetch;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+    try {
+      await run();
+    } finally {
+      globalThis.fetch = original;
+    }
+    return seen[0];
+  };
+
+  it('sends the width from a phone and sends nothing from a desktop', async () => {
+    const { api } = await import('./api');
+    expect(await posted(390, () => api.sendMessage('c1', 'why?'))).toMatchObject({
+      content: 'why?',
+      viewport: { width: 390 },
+    });
+    expect(await posted(1280, () => api.sendMessage('c1', 'why?'))).toEqual({ content: 'why?' });
   });
 });

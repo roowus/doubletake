@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { classifyItem } from '../src/ingest/classify.js';
-import { ingest, titleFromText, titleFromUrl } from '../src/ingest/index.js';
+import { ingest, ingestAsync, titleFromText, titleFromUrl } from '../src/ingest/index.js';
 import { FakeBrain, tempEnv } from './helpers.js';
 
 const env = tempEnv('dt-ingest-');
@@ -117,6 +117,21 @@ describe('ingest', () => {
     expect(c.chat.id).toBe(a.chat.id);
     expect(c.run.mode).toBe('deep');
     expect(env.repo.listRuns(a.chat.id)).toHaveLength(2);
+  });
+
+  it('keeps the asking screen width, and refreshes it on a re-share (ADR 0037)', async () => {
+    const url = 'https://www.youtube.com/watch?v=vw1ewport01';
+    const first = await ingestAsync(
+      { url, channel: 'compose', focus: 'whole', modeHint: 'auto', viewport: { width: 390 } },
+      { repo: env.repo, adapterFor: () => ({ adapter: { id: 'fake' }, model: null }) },
+    );
+    expect(first.item.viewport).toBe(390);
+    const again = await ingestAsync(
+      { url, channel: 'compose', focus: 'whole', modeHint: 'auto', viewport: { width: 320 } },
+      { repo: env.repo, adapterFor: () => ({ adapter: { id: 'fake' }, model: null }) },
+    );
+    expect(again.deduplicated).toBe(true);
+    expect(again.item.viewport).toBe(320);
   });
 
   it('rejects non-http URLs', () => {

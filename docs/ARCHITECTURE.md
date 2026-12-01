@@ -164,7 +164,8 @@ Full column-level detail in [DATA-MODEL.md](DATA-MODEL.md).
    Every extraction is stored and enters the brief only as an untrusted block. With `focus = thread:<id>` the whole
    thread is fetched and marked primary; the rest of the comments are a sample.
 4. **Research.** Build a `ResearchBrief`: system framing, untrusted content blocks, the owner's
-   note, focus instructions, mode budget, tool policy. The adapter runs it, streaming
+   note, focus instructions, mode budget, tool policy, and, when the asking screen was narrow, its
+   width in CSS pixels. The adapter runs it, streaming
    `run_events`. Output = Markdown answer plus, when the question type calls for it, a
    structured `Answer { title?, summary, category, entities[], claims[], recommendations[], tags[] }`.
    Entities are always extracted, even in `save_for_later`, so a run with no question still
@@ -490,7 +491,10 @@ only while it actually overflows (so the hint never lies), and makes the region 
 it can be scrolled without a mouse; \`\`\`svg is a small diagram the brain drew itself, inlined only after the stricter
 `cleanSvg` profile (no styles either). The system prompt documents all three and when to use
 which (numbers → chart, structure → mermaid, spatial → svg) and forbids facts that live only
-in a picture (`apps/server/src/brains/prompts.ts`, `test/prompts.test.ts`, fixture
+in a picture; it also tells the brain how wide the asking screen was. The item stores the
+phone's CSS width, the brief carries it when it is under 700 px, and the framing asks for
+tables that fit a phone column (bullets over three-column comparisons) rather than blocks the
+reader has to scroll sideways (`apps/server/src/brains/prompts.ts`, `test/prompts.test.ts`, fixture
 `test/fixtures/rich-answer.md` shared with the web render test). Inline evidence is **real
 data, not client-side guessing**: the prompt tells the brain to write the claim's 1-based
 index in double square brackets (`[[2]]`), and `Markdown.tsx` turns each mark into a `<sup
@@ -598,7 +602,7 @@ self-hosted behavior is unchanged when the flag is off.
 | `GET health`, `GET status` | liveness; brain id/model, spend today vs cap, notes dir, `push: { kinds, channels, vapidPublicKey, quietHours, pending }`; hosted mode adds `hosted: true` and `inviteRequired` (public fields driving the PWA's hosted UI gating, [ADR 0032](adr/0032-hosted-mode.md)) |
 | `POST setup`, `POST login` | create owner password once; exchange password for a device token |
 | `POST pair/start`, `POST pair/redeem`, `GET/DELETE devices[/:id]` | 10-minute single-use pairing codes; device list and revocation |
-| `POST ingest` | `{ url? , text?, note?, channel, modeHint?, focus?, clientId?, adapter?, model? }` (`adapter` must name a configured brain, else `400`; with it the run is `pinned`) → `202 { itemId, chatId, runId, deduplicated, replayed }`; a repeated `clientId` (offline share queue retrying after a lost response) returns the first ingest's ids with `replayed: true` and creates nothing |
+| `POST ingest` | `{ url? , text?, note?, channel, modeHint?, focus?, clientId?, adapter?, model?, viewport? }` (`adapter` must name a configured brain, else `400`; with it the run is `pinned`) → `202 { itemId, chatId, runId, deduplicated, replayed }`; a repeated `clientId` (offline share queue retrying after a lost response) returns the first ingest's ids with `replayed: true` and creates nothing |
 | `POST ingest/upload` | raw body = one image or video (`Content-Type: image/*` or `video/*`, allow-listed types, ≤ 500 MiB); note, channel, mode and client id travel in URI-encoded `x-doubletake-note/channel/mode/client-id` headers → same `202` shape; `415` for non-media types, `400` for a media type outside the list, `413` over the cap ([ADR 0029](adr/0029-media-uploads.md)) |
 | `POST library/chat` | `{ question, modeHint? }` → `202 { itemId, chatId, runId }`; a `library` item whose run answers from retrieved chats |
 | `GET chats?q=&tag=&collection=`, `GET chats/:id`, `POST chats/:id/read` | list (FTS when `q`, tag filter when `tag`, membership of a collection when `collection`; 404 for an unknown id), detail with messages/runs/entities/extractions (flattened text, newest per kind+tool), clear unread |
@@ -609,8 +613,8 @@ self-hosted behavior is unchanged when the flag is off.
 | `GET todos?done=open\|done\|all`, `POST todos { kind, title, url?, note?, attributes?, chatId? }`, `POST todos/:id { done?, title?, note? }`, `DELETE todos/:id` | the owner's saved list ([ADR 0031](adr/0031-todo-list.md)): open entries newest first (with the source chat's title), save an entity snapshot or a `task`, tick / untick / edit, remove; writes emit `chat_updated` for the linked chat |
 | `GET entities?kind=&limit=` | every entity of one kind across items, newest item first, each with `chatId`, `itemTitle`, `platform`, `createdAt` for the entity views; located places also carry `geo { lat, lon, label, source: brain \| geocoder }` |
 | `POST entities/geocode?retry=` | locate every `place` entity not yet in the `place_geo` cache through the configured geocoder (`retry=misses` forgets cached misses first); returns `{ places, located, unknown, retried }`; 409 when `GEOCODER=off` |
-| `POST chats/:id/messages` | follow-up turn (cheap path) |
-| `POST chats/:id/research { mode?, note?, adapter?, model? }` | full re-run, session resumed; `adapter` pins the run to one configured brain (`pinned` on the run DTO; 400 if unknown) |
+| `POST chats/:id/messages { content, viewport? }` | follow-up turn (cheap path); `viewport` is the asking screen's width when narrow |
+| `POST chats/:id/research { mode?, note?, adapter?, model?, viewport? }` | full re-run, session resumed; `adapter` pins the run to one configured brain (`pinned` on the run DTO; 400 if unknown) |
 | `GET chats/:id/runs/:runId/events`, `POST runs/:id/cancel` | backfill run events; abort |
 | `GET events` (WebSocket, `?token=`) | `run_event` and `chat_updated` frames for live views |
 | `POST push/subscribe { kind: webpush\|fcm, endpoint, keys? }`, `POST push/unsubscribe { endpoint }`, `GET push/subscriptions`, `POST push/test` | register this device's push endpoint (webpush needs `keys`; 409 when the kind is not configured on the server); list/remove; send a test notification to this device only |

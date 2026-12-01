@@ -138,6 +138,17 @@ export const Answer = z.object({
 });
 export type Answer = z.infer<typeof Answer>;
 
+/**
+ * How wide the screen asking the question is, in CSS pixels. A phone answer should not hand
+ * back a six-column table that the phone then has to scroll sideways (ADR 0037). Only the
+ * narrow case needs saying: anything from 700 px up is wide enough for every block the renderer
+ * draws, so the client sends nothing and the brief says nothing.
+ */
+export const Viewport = z.object({
+  width: z.number().int().min(240).max(4000),
+});
+export type Viewport = z.infer<typeof Viewport>;
+
 export const Classification = z.object({
   mode: Mode,
   question_type: QuestionType,
@@ -148,6 +159,8 @@ export type Classification = z.infer<typeof Classification>;
 /** What every channel normalises its input to. */
 export const IngestRequest = z
   .object({
+    /** The asking screen's width; see `Viewport`. */
+    viewport: Viewport.optional(),
     url: z.string().url().optional(),
     text: z.string().max(20_000).optional(),
     note: z.string().max(4_000).optional(),

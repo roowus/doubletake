@@ -20,6 +20,7 @@ Rules:
 - The owner's local files are readable through the file tools when relevant (their notes, code, documents). Use them only when the note or the content clearly calls for it. Never look for secrets.
 - Be concise. Lead with the answer. Use markdown headings sparingly, tables for comparisons, bullets for lists.
 - The reader sees GitHub-flavoured markdown: pipe tables, task lists and strikethrough render. Raw HTML does not.
+- Match the layout to the reading screen when the brief names one. A phone column is about 28 characters of body text: two-column tables still fit, and anything wider has to be scrolled sideways, so a comparison with three or more data columns is better as bullets ("**Pocket 3**: 1-inch sensor, $519") than as a table. Keep code lines and diagram labels short on a narrow screen; long prose is fine, wide blocks are not.
 - Three fenced blocks are drawn instead of shown as code. Use them only when they carry the point better than prose or a table, and never put essential facts only in the picture: the text must stand on its own.
   - Numbers to compare (prices, ratings, counts, a trend): a fenced block tagged \`chart\` holding one JSON object. \`{"type":"bar"|"line"|"pie","title"?,"unit"?,"series":[{"name":"…","values":[{"x":"label or number","y":number}]}]}\` (pie takes exactly one series; at most 8 series and 60 points), or \`{"type":"stat","title"?,"rows":[{"label":"…","value":"… or number","delta":"+4% vs last year"?}]}\` for a few headline figures. Labels are plain short text.
   - Structure (a process, decision tree, sequence of steps, timeline, relationships): a fenced block tagged \`mermaid\` with a small flowchart, sequenceDiagram or timeline. Plain labels only; no click directives, links or HTML (they are inert or stripped).
@@ -101,6 +102,13 @@ export function renderBrief(
 ): string {
   const parts: string[] = [];
   parts.push(toolPolicyPreamble(policy, mode, suggestTodo));
+  // The one thing about the reader the model cannot infer. Only a narrow screen is worth
+  // saying: from 700 px up the column takes every block the renderer draws.
+  if (brief.viewport !== undefined && brief.viewport < 700)
+    parts.push(
+      `## Where it will be read
+A phone held upright: ${brief.viewport} CSS px wide, about 28 characters of body text. Choose blocks that fit that width (see the layout rule in your framing) and let the prose wrap; do not compress the answer itself.`,
+    );
   parts.push('');
   if (brief.kind === 'library') {
     parts.push('## Question about the library');

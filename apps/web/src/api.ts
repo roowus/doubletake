@@ -183,6 +183,18 @@ export type IgLinkStatus =
   | { linked: true; igUsername?: string; linkedAt?: string }
   | { linked: false; code?: string; expiresAt?: string };
 
+/**
+ * The asking screen's width, when it is narrow enough for the brain to care (ADR 0037). Only
+ * phones report: a desktop column takes every block the renderer draws, so sending it there
+ * would add a line to the brief that changes nothing. Read at call time, not module load, so a
+ * rotation or a browser resize is picked up by the next question.
+ */
+function withViewport(): { viewport?: { width: number } } {
+  if (typeof window === 'undefined') return {};
+  const width = Math.round(window.innerWidth);
+  return width >= 240 && width < 700 ? { viewport: { width } } : {};
+}
+
 export const api = {
   health: () => call<{ ok: boolean; hasOwner: boolean }>('GET', '/api/health', undefined, false),
   /** Public probe: a hosted server answers `{ hosted: true, inviteRequired }`; inert elsewhere. */
@@ -214,7 +226,7 @@ export const api = {
     call<{ itemId: string; chatId: string; runId: string; deduplicated: boolean }>(
       'POST',
       '/api/ingest',
-      req,
+      { ...req, ...withViewport() },
     ),
   askLibrary: (question: string, modeHint: 'auto' | 'quick' | 'standard' | 'deep' = 'auto') =>
     call<{ itemId: string; chatId: string; runId: string }>('POST', '/api/library/chat', {
@@ -282,7 +294,10 @@ export const api = {
   chat: (id: string) => call<ChatDetail>('GET', `/api/chats/${id}`),
   markRead: (id: string) => call<void>('POST', `/api/chats/${id}/read`),
   sendMessage: (id: string, content: string) =>
-    call<{ runId: string }>('POST', `/api/chats/${id}/messages`, { content }),
+    call<{ runId: string }>('POST', `/api/chats/${id}/messages`, {
+      content,
+      ...withViewport(),
+    }),
   /** `adapter` pins the re-run to one configured brain (optionally with a model) instead of the mode's binding. */
   research: (id: string, mode?: Mode, note?: string, adapter?: string, model?: string) =>
     call<{ runId: string }>('POST', `/api/chats/${id}/research`, {
@@ -290,6 +305,7 @@ export const api = {
       ...(note ? { note } : {}),
       ...(adapter ? { adapter } : {}),
       ...(adapter && model ? { model } : {}),
+      ...withViewport(),
     }),
   runEvents: (chatId: string, runId: string) =>
     call<{ events: RunEvent[] }>('GET', `/api/chats/${chatId}/runs/${runId}/events`),

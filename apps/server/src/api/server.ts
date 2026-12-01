@@ -4,7 +4,14 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import type { BrainAdapter } from '@doubletake/brain-sdk';
 import type { Mode, RunEvent } from '@doubletake/shared';
-import { Channel, IngestRequest, ModeRequested, newId, TodoCreate } from '@doubletake/shared';
+import {
+  Channel,
+  IngestRequest,
+  ModeRequested,
+  newId,
+  TodoCreate,
+  Viewport,
+} from '@doubletake/shared';
 import fastifyCors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
@@ -876,7 +883,11 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const { chat, item } = (await loadChat(req, reply, repo, tenantCtx(req))) ?? {};
     if (!chat || !item) return;
     const ctx = tenantCtx(req);
-    const body = z.object({ content: z.string().min(1).max(8000) }).parse(req.body);
+    const body = z
+      .object({ content: z.string().min(1).max(8000), viewport: Viewport.optional() })
+      .parse(req.body);
+    // The asking screen decides which blocks a follow-up answer can use (ADR 0037).
+    if (body.viewport) repo.updateItem(item.id, { viewport: body.viewport.width }, ctx);
     repo.addMessage(
       { chatId: chat.id, role: 'user', kind: 'question', content: body.content },
       ctx,
@@ -910,6 +921,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         note: z.string().max(4000).optional(),
         adapter: z.string().min(1).max(80).optional(),
         model: z.string().min(1).max(200).optional(),
+        viewport: Viewport.optional(),
       })
       .parse(req.body ?? {});
     if (body.adapter && !worker.brains.all().some((b) => b.id === body.adapter))
@@ -922,7 +934,15 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       repo.updateItem(item.id, { note: [item.note, body.note].filter(Boolean).join('\n\n') }, ctx);
     }
     const mode = body.mode ?? (item.modeEffective as Mode | null) ?? 'standard';
-    repo.updateItem(item.id, { modeRequested: mode, status: 'new' }, ctx);
+    repo.updateItem(
+      item.id,
+      {
+        modeRequested: mode,
+        status: 'new',
+        ...(body.viewport ? { viewport: body.viewport.width } : {}),
+      },
+      ctx,
+    );
     const bound = worker.brains.forMode(mode);
     const run = repo.createRun(
       {

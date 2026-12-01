@@ -107,8 +107,17 @@ export async function ingestAsync(req: IngestRequest, deps: IngestDeps): Promise
           ...(req.note ? { note: [dup.note, req.note].filter(Boolean).join('\n\n') } : {}),
           // Remember the key so a retry of this very re-share replays instead of queuing again.
           ...(req.clientId && !dup.clientId ? { clientId: req.clientId } : {}),
+          // The asking screen can differ between shares of the same URL (phone, then laptop).
+          ...(req.viewport ? { viewport: req.viewport.width } : {}),
         });
-        return { item: dup, chat, run, deduplicated: true };
+        // Return the row as it now is, not the one read before the update: the caller (and the
+        // test) reads the viewport and note off it.
+        return {
+          item: { ...dup, ...(req.viewport ? { viewport: req.viewport.width } : {}) },
+          chat,
+          run,
+          deduplicated: true,
+        };
       }
     }
   }

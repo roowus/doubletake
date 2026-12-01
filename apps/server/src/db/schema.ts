@@ -19,6 +19,11 @@ export const items = sqliteTable(
     title: text('title'),
     /** Idempotency key sent by a retrying client (`IngestRequest.clientId`); unique when present. */
     clientId: text('client_id'),
+    /**
+     * CSS pixels of the screen the share asked from, when that screen was narrow (ADR 0037).
+     * The brief carries it so the brain can choose blocks that fit a phone.
+     */
+    viewport: integer('viewport'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },

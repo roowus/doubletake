@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseAnswerBlock } from '@doubletake/shared';
 import { describe, expect, it } from 'vitest';
-import { renderFollowUp, SYSTEM_FRAMING } from '../src/brains/prompts.js';
+import { renderBrief, renderFollowUp, SYSTEM_FRAMING } from '../src/brains/prompts.js';
 
 const fixture = readFileSync(resolve(import.meta.dirname, 'fixtures/rich-answer.md'), 'utf8');
 
@@ -17,6 +17,8 @@ describe('SYSTEM_FRAMING', () => {
     expect(SYSTEM_FRAMING).toContain('"type":"stat"');
     // The page is headed with the brain's own title, not the post's caption (ADR 0037).
     expect(SYSTEM_FRAMING).toContain('"title": string');
+    // The reader's screen size changes which blocks make sense (ADR 0037).
+    expect(SYSTEM_FRAMING).toMatch(/Match the layout to the reading screen/);
     expect(SYSTEM_FRAMING).toMatch(/no hashtags/);
     expect(SYSTEM_FRAMING).toMatch(/no click directives/);
   });
@@ -83,5 +85,42 @@ describe('renderFollowUp', () => {
       writeRoot: null,
     });
     expect(custom).toContain('Web search: up to 5 searches.');
+  });
+});
+
+describe('the asking screen (ADR 0037)', () => {
+  const brief = (viewport?: number) => ({
+    systemFraming: SYSTEM_FRAMING,
+    untrusted: [],
+    note: null,
+    focus: 'whole',
+    questionType: 'compare' as const,
+    outputTemplate: 'compare them',
+    localContextHints: [],
+    sourceUrl: null,
+    title: null,
+    ...(viewport === undefined ? {} : { viewport }),
+  });
+  const policy = {
+    webSearch: true,
+    webFetch: true,
+    maxSearches: 3,
+    maxFetches: 3,
+    readRoots: [],
+    readDeny: [],
+    maxReadBytes: 0,
+    writeRoot: null,
+  };
+
+  it('names the width when the screen is narrow', () => {
+    const p = renderBrief(brief(390), policy, 'standard');
+    expect(p).toContain('## Where it will be read');
+    expect(p).toContain('390 CSS px');
+  });
+
+  it('says nothing about layout when no narrow screen was reported', () => {
+    expect(renderBrief(brief(), policy, 'standard')).not.toContain('Where it will be read');
+    // A wide screen is not narrow: the brief stays silent rather than saying "wide".
+    expect(renderBrief(brief(1280), policy, 'standard')).not.toContain('Where it will be read');
   });
 });

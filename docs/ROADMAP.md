@@ -179,6 +179,8 @@ filler-only caption track. M3 acceptance is complete.
   end of the run, in both themes; the region is a tab stop.
 - ✅ The mobile and focus audits open closed `<details>` before measuring, so a control inside
   a drawer can no longer pass by being invisible.
+- ✅ The asking screen's width (`viewport { width }`) rides ingest, follow-ups and re-runs into
+  the brief when it is under 700 px, and the framing asks for blocks that fit a phone column.
 - ⬜ Re-record the two chat baselines in CI.
 
 ## Later (not scheduled)

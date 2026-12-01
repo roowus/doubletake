@@ -1,4 +1,4 @@
-# 0037 — Answer page: disclosure and a brain-written title
+# 0037 - Answer page: disclosure and a brain-written title
 
 - Status: accepted
 - Date: 2026-11-30
@@ -36,6 +36,11 @@ Two things make that worse than a length problem:
   Nothing is hidden so far that you have to open a drawer to learn whether it is worth
   opening. An evidence mark in the prose opens the drawer its claim lives in and flashes the
   row.
+- **The brain is told how wide the screen is.** Ingest, the follow-up route and the re-run route
+  accept an optional `viewport { width }`; the item keeps it and the brief carries it when it is
+  under 700 px. The framing then asks for blocks that fit: a phone column is about 28
+  characters, so a three-column comparison becomes bullets. A wide screen sends nothing, and
+  the brief says nothing.
 - **A block that outruns the column says so.** `components/Wide.tsx` wraps tables and code;
   while the child overflows it masks the child's own right edge and shows a "scroll →" chip,
   and it removes both at the end of the run. The scroll region is made a tab stop, because a

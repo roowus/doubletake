@@ -351,6 +351,7 @@ export class Repo {
       status: 'new',
       title,
       clientId: req.clientId ?? null,
+      viewport: req.viewport?.width ?? null,
       createdAt: now,
       updatedAt: now,
       ...this.stamp(ctx),

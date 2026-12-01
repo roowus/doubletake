@@ -51,6 +51,11 @@ export interface ResearchBrief {
   sourceUrl: string | null;
   title: string | null;
   /**
+   * CSS pixels of the screen the question was asked from, when that screen was narrow (< 700).
+   * Absent means a normal column; the framing then says nothing about layout.
+   */
+  viewport?: number;
+  /**
    * What the brief is about. `share` (default when absent) = one shared item; `library` = a
    * question over the owner's own library, where `untrusted` holds retrieved past answers.
    */

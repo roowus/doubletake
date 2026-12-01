@@ -28,6 +28,8 @@ export const items = pgTable(
     title: text('title'),
     /** Idempotency key sent by a retrying client (`IngestRequest.clientId`); unique when present. */
     clientId: text('client_id'),
+    /** CSS pixels of the answering screen when narrow (ADR 0037); see schema.ts. */
+    viewport: integer('viewport'),
     /** Tenant owner (ADR 0032); null on the self-hosted SQLite equivalent. */
     userId: text('user_id'),
     createdAt: text('created_at').notNull(),

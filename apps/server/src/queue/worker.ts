@@ -517,6 +517,7 @@ export class QueueWorker extends EventEmitter {
       localContextHints: hints,
       sourceUrl: item.canonicalUrl ?? item.sourceUrl,
       title: item.title,
+      ...(item.viewport ? { viewport: item.viewport } : {}),
       kind: library ? 'library' : 'share',
     };
   }
