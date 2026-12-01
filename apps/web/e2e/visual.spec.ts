@@ -82,15 +82,30 @@ test('chat with table, chart and diagram', async ({ page }) => {
   await expect(page).toHaveScreenshot('chat.png', { fullPage: true });
 });
 
-test('chat prints the evidence report and the detail row', async ({ page }) => {
+test('chat closes its evidence under drawers and opens them on demand', async ({ page }) => {
   await open(page, `/chat/${CHAT}`);
-  // The claims and sources reports are printed under the answer, not hidden behind tabs.
-  await expect(page.getByText('1-inch sensor')).toBeVisible();
+  // A finished page ends in the answer: the claims, the sources and the post itself are rows
+  // that say what is inside, not blocks that print it (ADR 0037).
+  const drawers = page.locator('.drawer');
+  await expect(drawers).toHaveCount(3);
+  await expect(page.locator('.drawer[open]')).toHaveCount(0);
+  await expect(page.getByText('1-inch sensor')).toBeHidden();
+  // The closed summary still tallies what it holds.
+  await expect(page.locator('.drawer').first().locator('.drawer-tally')).toHaveText(
+    '1 supported · 1 contested · 1 refuted',
+  );
+  await page.screenshot({ path: 'test-results/chat-closed.png', fullPage: true });
+
+  // An evidence mark opens the drawer its claim lives in and flashes the row.
+  await page.locator('.prose sup.mark a[href="#claim-1"]').first().click();
+  await expect(page.locator('#claim-1')).toBeVisible();
+  await expect(page.locator('#claim-1')).toHaveClass(/flash/);
   await expect(page.locator('.report .claim')).toHaveCount(3);
   await expect(page.locator('.report .verdict.false')).toHaveText('false');
+  await page.locator('.drawer').nth(1).locator('summary').click();
   await expect(page.locator('.srclist li').first()).toBeVisible();
-  // The marks in the prose point at those rows.
-  await expect(page.locator('.prose sup.mark a[href="#claim-1"]')).toBeVisible();
+  await page.screenshot({ path: 'test-results/chat-open.png', fullPage: true });
+
   // One footer row opens things and runs in a sheet.
   const detail = page.locator('.m-detail');
   await expect(detail).toBeVisible();

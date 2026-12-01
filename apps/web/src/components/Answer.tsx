@@ -1,4 +1,5 @@
 import type { Answer as AnswerT, MessageDto, RunDto } from '@doubletake/shared';
+import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { Markdown } from './Markdown';
 import { hostOf } from './SourceLine';
@@ -126,7 +127,7 @@ const VERDICT_LABEL: Record<string, string> = {
 };
 
 /** "1 supported · 1 contested · 1 refuted", in claim order, skipping empty counts. */
-function tally(claims: AnswerT['claims']): string {
+export function tally(claims: AnswerT['claims']): string {
   const counts = new Map<string, number>();
   for (const c of claims) counts.set(c.verdict, (counts.get(c.verdict) ?? 0) + 1);
   return [...counts.entries()].map(([v, n]) => `${n} ${VERDICT_LABEL[v] ?? v}`).join(' · ');
@@ -219,6 +220,53 @@ export function SourcesReport({ claims }: { claims: AnswerT['claims'] }) {
         </ul>
       )}
     </div>
+  );
+}
+
+/** The count a source list would have, without rendering it. */
+export function citedCount(claims: AnswerT['claims']): number {
+  return new Set(claims.flatMap((c) => c.sources)).size;
+}
+
+/**
+ * One question about the answer, closed until asked (ADR 0037). The summary line is the whole
+ * tap target and carries what is inside, so a closed page still says there are three claims
+ * and two sources. It is a real `<details>`, which gives keyboard operation and the `open`
+ * state for free, and holds its own state when the page re-renders after a run.
+ */
+export function Drawer({
+  title,
+  tally: count,
+  id,
+  children,
+  open,
+  onToggle,
+}: {
+  title: string;
+  /** What is inside, in the summary line: "2 cited", "1 supported · 1 refuted". */
+  tally?: string | undefined;
+  id?: string;
+  children: ReactNode;
+  open?: boolean;
+  /** Lets the page open a drawer it is not rendering itself (an evidence mark's jump). */
+  onToggle?: (open: boolean, node: HTMLDetailsElement) => void;
+}) {
+  return (
+    <details
+      className="drawer"
+      id={id}
+      {...(open === undefined ? {} : { open })}
+      onToggle={
+        onToggle && ((e) => onToggle((e.currentTarget as HTMLDetailsElement).open, e.currentTarget))
+      }
+    >
+      <summary>
+        <span>{title}</span>
+        {count && <span className="drawer-tally">{count}</span>}
+        <Icon name="chevron-down" size={14} className="drawer-chev" />
+      </summary>
+      <div className="drawer-body">{children}</div>
+    </details>
   );
 }
 

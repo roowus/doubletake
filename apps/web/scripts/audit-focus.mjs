@@ -54,6 +54,12 @@ for (const theme of ['paper', 'ink']) {
     await page.goto(`http://127.0.0.1:4173${route.path}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
 
+    // Open every closed drawer first: a claim's source link lives inside one, and a closed
+    // `<details>` lays its body out at zero size, so the walk below would never reach it.
+    await page.evaluate(() => {
+      for (const d of document.querySelectorAll('details:not([open])')) d.open = true;
+    });
+
     const result = await page.evaluate((sel) => {
       const ringOf = (el) => {
         const cs = getComputedStyle(el);

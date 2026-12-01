@@ -10,7 +10,8 @@ const render = (md: string) => renderToStaticMarkup(<Markdown>{md}</Markdown>);
 describe('Markdown', () => {
   it('renders GFM tables and strikethrough', () => {
     const html = render('| a | b |\n|---|---|\n| 1 | ~~2~~ |');
-    expect(html).toContain('<table>');
+    // Tables ride inside the `Wide` wrapper, which owns the sideways-scroll affordance.
+    expect(html).toContain('<div class="wide none"><table>');
     expect(html).toContain('<th>a</th>');
     expect(html).toContain('<td><del>2</del></td>');
   });

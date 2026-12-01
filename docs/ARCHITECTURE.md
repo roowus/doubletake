@@ -42,7 +42,7 @@ channel; the Instagram bot is optional and documented as fragile.
 | Sharing | A manual list or saved search can be shared as a read-only page at `/s/<token>` (token = credential, script-free HTML, first answers only, never notes or extractions); links stay on the tailnet unless `DOUBLETAKE_SHARE_PUBLIC=on` | [0025](adr/0025-shareable-collection-pages.md) |
 | Multi-device | The media worker can run on another tailnet machine: same protocol over HTTP with a bearer token, server mirrors assets and frames into its own data dir (or trusts a shared filesystem path); database, brain, queue and vault never leave the server | [0026](adr/0026-remote-media-worker.md) |
 | Uploads | Photos and videos shared as files go to `POST /api/ingest/upload` (raw body, metadata in headers, 500 MiB cap) and become a `text` item with an `upload` media asset that the worker processes in place (`hints.local_path`, pushed to a remote worker with `PUT /files`); the Android sheet copies the file into private storage when queuing offline | [0029](adr/0029-media-uploads.md) |
-| Clients | One Vite/React PWA in the "Soft Paper" design system (paper default / ink dark, one typeface: bundled Figtree, JetBrains Mono for meta only); four-tab shell Inbox / Library / Add / Settings; `@base-ui/react` is the only component dependency; the answer page is source line, title, prose with `[[n]]` evidence marks, then printed Claims and Sources reports; ```chart, ```mermaid and ```svg blocks render inline; Playwright visual regression in CI | [0034](adr/0034-soft-paper-and-one-typeface.md) |
+| Clients | One Vite/React PWA in the "Soft Paper" design system (paper default / ink dark, one typeface: bundled Figtree, JetBrains Mono for meta only); four-tab shell Inbox / Library / Add / Settings; `@base-ui/react` is the only component dependency; the answer page is source line, a brain-written title, prose with `[[n]]` evidence marks, then closed Claims, Sources and Original-post drawers with their counts on the summary line; ```chart, ```mermaid and ```svg blocks render inline; a block wider than the column fades at its right edge and says "scroll →"; Playwright visual regression in CI | [0034](adr/0034-soft-paper-and-one-typeface.md), [0037](adr/0037-answer-page-disclosure-and-title.md) |
 | Structure | Every run also extracts a category and typed entities (places, recipes, products, tools, tips); collections are automatic per category and entity kind; places are geocoded (brain coordinates first, else a Nominatim-compatible geocoder, cached) and shown on a Leaflet map | [0014](adr/0014-structured-extraction-and-categories.md), [0022](adr/0022-map-view-place-geocoding.md) |
 | Platforms | Server-side extractor registry, one file per platform, `web` fallback; v1: Instagram, TikTok, YouTube + Shorts, X, Reddit, AI-chat shares | [0015](adr/0015-platform-extractor-registry.md) |
 | Cost | Daily spend cap; runs queue as `capped` when hit; per-run cost shown in chat | [0012](adr/0012-cost-cap.md) |
@@ -166,9 +166,11 @@ Full column-level detail in [DATA-MODEL.md](DATA-MODEL.md).
 4. **Research.** Build a `ResearchBrief`: system framing, untrusted content blocks, the owner's
    note, focus instructions, mode budget, tool policy. The adapter runs it, streaming
    `run_events`. Output = Markdown answer plus, when the question type calls for it, a
-   structured `Answer { summary, category, entities[], claims[], recommendations[], tags[] }`.
+   structured `Answer { title?, summary, category, entities[], claims[], recommendations[], tags[] }`.
    Entities are always extracted, even in `save_for_later`, so a run with no question still
    files the thing it saw into the right collection ([ADR 0014](adr/0014-structured-extraction-and-categories.md)).
+   `title` is the page's headline and overwrites the item's placeholder caption when a research
+   run finishes ([ADR 0037](adr/0037-answer-page-disclosure-and-title.md)).
    The framing also asks for judgement, not just facts: when the shared thing proposes a method,
    tool, purchase or decision, the answer carries a short "Worth it?" paragraph on practicality,
    necessity, cost and named alternatives.
@@ -457,7 +459,11 @@ transcript (`pages/Chat.tsx`, split into `components/ChatHeader.tsx`, `SourceLin
 `Answer.tsx`, `AnswerTabs.tsx` and `FollowUp.tsx`): nothing sits in a bubble. The header is
 back, the status badge and an overflow menu (Tags…, Collections…, Add a task…, **Research
 again, deeper**), then one **source line** (platform glyph or 22 px thumbnail · host · date)
-and the title in the prose face. The source line replaces the old clip card (ADR 0034): the
+and the title in the prose face. The title is the brain's own headline for the answer, taken
+from the optional `title` in its `answer` block and written onto the item when a research run
+finishes (`[ADR 0037](adr/0037-answer-page-disclosure-and-title.md)`); the extractor's title is
+the post's caption, which names the post rather than the answer, and it survives as the
+**Original post** drawer's caption. The source line replaces the old clip card (ADR 0034): the
 thumbnail is `item.preview` on `GET /api/chats/:id` and `GET /api/chats/:id/media/:mediaId`
 serves it behind the same device-token gate, fetched with a bearer header into a blob URL so
 the token never appears in an `src`; typed text and uploads without a host say "Shared photo
@@ -478,7 +484,10 @@ which lazy-loads Mermaid as its own chunk on first use, initialises it once per 
 and still passes the returned SVG through DOMPurify (`svg.ts` `cleanMermaidSvg`: styles kept,
 scripts / handlers / links / images / remote `url()` and `@import` stripped) before insertion,
 falling back to the source as a code block with Mermaid's first error line when it does not
-parse; \`\`\`svg is a small diagram the brain drew itself, inlined only after the stricter
+parse; any block that can outrun the column — a table, a code sample — is wrapped by
+`components/Wide.tsx`, which masks the child's own right edge and shows a "scroll →" chip
+only while it actually overflows (so the hint never lies), and makes the region a tab stop so
+it can be scrolled without a mouse; \`\`\`svg is a small diagram the brain drew itself, inlined only after the stricter
 `cleanSvg` profile (no styles either). The system prompt documents all three and when to use
 which (numbers → chart, structure → mermaid, spatial → svg) and forbids facts that live only
 in a picture (`apps/server/src/brains/prompts.ts`, `test/prompts.test.ts`, fixture
@@ -486,18 +495,25 @@ in a picture (`apps/server/src/brains/prompts.ts`, `test/prompts.test.ts`, fixtu
 data, not client-side guessing**: the prompt tells the brain to write the claim's 1-based
 index in double square brackets (`[[2]]`), and `Markdown.tsx` turns each mark into a `<sup
 class="mark">` that links to `#claim-n`; a trailing literal `Sources: …` paragraph is dropped
-because the report owns it. Under the prose the **claims report** prints every claim with its
-verdict chip (`--ok/--warn/--err` for the tint, `--ok-ink/--warn-ink/--err-ink` for the word,
-[ADR 0034](adr/0034-soft-paper-and-one-typeface.md)), the hosts it was checked against, and — for any verdict
-that is not plainly true — the one-line `reason` the brain gives; the **sources report**
-prints each distinct cited URL once with the claim numbers that cite it. The brain is
-instructed to be blunt: state the refutation in its own sentence, keep the claim with
-`verdict: false`, and say plainly when nothing could be verified. The last row on the page is
+because the report owns it. Under the prose everything that is evidence rather than answer
+sits in three closed `<details>` **drawers** (`components/AnswerDrawers.tsx`, ADR 0037):
+**Claims** (every claim with its verdict chip — `--ok/--warn/--err` for the tint,
+`--ok-ink/--warn-ink/--err-ink` for the word, [ADR 0034](adr/0034-soft-paper-and-one-typeface.md)
+— the hosts it was checked against, and, for any verdict that is not plainly true, the
+one-line `reason` the brain gives), **Sources** (each distinct cited URL once with the claim
+numbers that cite it) and **Original post** (the extraction the brain actually read — caption,
+transcript, on-screen text, page text, frames, comments, thread — caption first). Each
+summary line carries what is inside, so a closed page still says "1 supported · 1 contested ·
+1 refuted", "2 cited" and "caption, transcript". An evidence mark in the prose opens the
+drawer its claim lives in, scrolls to the row and flashes it (`Chat.tsx`; a real `:target`
+cannot follow the click that opened the drawer). The brain is instructed to be blunt: state
+the refutation in its own sentence, keep the claim with `verdict: false`, and say plainly
+when nothing could be verified. The last row on the page is
 a single **detail row** (`8 things · 3 claims · run 12 s · $0.04`) that opens a sheet
 (`AnswerTabs.tsx`) with three tabs: **Things** (entities grouped by kind with their attributes
-and links), **Sources** (every extraction the brain saw — transcript, on-screen text, frame
-descriptions, caption, comments, thread, page text — flattened to readable text by
-`extract/flatten.ts`) and **Run** (each run as a disclosure with its status, mode, duration
+and links), **Sources** (the same extractions the Original post drawer shows, as raw text
+flattened by `extract/flatten.ts`, with the tool and timestamp that produced each) and
+**Run** (each run as a disclosure with its status, mode, duration
 and cost, and the live or backfilled event timeline from
 `GET /api/chats/:id/runs/:runId/events` and the `/api/events` WebSocket). While a run is live
 skeleton lines stand in for the answer and a Cancel button sits above them. Tags and collections

@@ -168,6 +168,19 @@ filler-only caption track. M3 acceptance is complete.
   findings at 320 and 390 px in both themes, snapshots re-recorded on Linux CI, no second
   typeface or preview harness left in the tree.
 
+## M8 — The page is the answer (ADR 0037) — in progress
+
+- ✅ A research answer carries its own `title`, and the worker writes it onto the item when
+  the run finishes; the extractor's caption survives only as the Original post drawer.
+- ✅ Claims, Sources and Original post are closed drawers; each summary line carries the tally
+  so nothing is hidden past the point of deciding whether to open it.
+- ✅ An evidence mark opens the drawer its claim is in, scrolls to the row and flashes it.
+- ✅ Tables and code wider than the column mask their right edge and show "scroll →" until the
+  end of the run, in both themes; the region is a tab stop.
+- ✅ The mobile and focus audits open closed `<details>` before measuring, so a control inside
+  a drawer can no longer pass by being invisible.
+- ⬜ Re-record the two chat baselines in CI.
+
 ## Later (not scheduled)
 
 ~~Telegram and ntfy notification channels~~ (done 2026-09-04, [ADR 0019](adr/0019-owner-notification-channels.md)) · ~~iOS share extension~~ (done 2026-09-04, photo/video upload 2026-09-06, simulator-verified, [ADR 0027](adr/0027-ios-share-extension.md); **unverified** on a device) · ~~tailscale multi-device

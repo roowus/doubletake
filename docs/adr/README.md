@@ -42,6 +42,7 @@ One file per decision, numbered, never deleted. Superseding a decision means a n
 
 | [0035](0035-one-brand-mark.md) | One brand mark: `public/icon.svg` is the only artwork, every raster is generated from it by `scripts/build-icons.mjs` and checked in CI, `BRAND` in `packages/shared` names the paths and `components/Logo.tsx` the one renderer; the inline glyph and the duplicate `favicon.svg` are gone | accepted |
 | [0036](0036-radii-and-chrome-gates.md) | Nested radii follow `innerR = outerR - (border + gap)` and `audit:radius` measures every corner on ten routes; the tab bar paints `--bg` opaque because the blurred glass let row titles read through the tab labels on an Android WebView | accepted |
+| [0037](0037-answer-page-disclosure-and-title.md) | The answer page is headed by a title the brain writes (`title` in the `answer` block), and Claims, Sources and the shared post are closed drawers whose summary lines carry their tallies; blocks wider than the column mask their own edge and say "scroll →" | accepted |
 
 ## Template
 

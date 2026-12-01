@@ -3,6 +3,7 @@ import remarkGfm from 'remark-gfm';
 import { cleanSvg } from '../svg';
 import { ChartBlock } from './Chart';
 import { Mermaid } from './Mermaid';
+import { Wide } from './Wide';
 
 /**
  * Answer text is markdown with GitHub extensions (tables, task lists, strikethrough, autolinks).
@@ -130,6 +131,13 @@ export function Markdown({ children }: { children: string }) {
               </a>
             );
           },
+          // A table that is wider than the phone scrolls; `Wide` draws the fade and the
+          // "scroll →" hint while it does (and makes the region a tab stop).
+          table: ({ children: c }) => (
+            <Wide>
+              <table>{c}</table>
+            </Wide>
+          ),
           pre: ({ node, children: c, ...rest }) => {
             const f = fence(node);
             if (f?.lang === 'svg') {
@@ -147,7 +155,11 @@ export function Markdown({ children }: { children: string }) {
             }
             if (f?.lang === 'chart') return <ChartBlock text={f.text} />;
             if (f?.lang === 'mermaid') return <Mermaid text={f.text} />;
-            return <pre {...rest}>{c}</pre>;
+            return (
+              <Wide>
+                <pre {...rest}>{c}</pre>
+              </Wide>
+            );
           },
         }}
       >

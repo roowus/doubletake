@@ -15,6 +15,9 @@ describe('SYSTEM_FRAMING', () => {
     // The chart spec the web renderer validates against (packages/shared/src/chart.ts).
     expect(SYSTEM_FRAMING).toContain('"type":"bar"|"line"|"pie"');
     expect(SYSTEM_FRAMING).toContain('"type":"stat"');
+    // The page is headed with the brain's own title, not the post's caption (ADR 0037).
+    expect(SYSTEM_FRAMING).toContain('"title": string');
+    expect(SYSTEM_FRAMING).toMatch(/no hashtags/);
     expect(SYSTEM_FRAMING).toMatch(/no click directives/);
   });
 
@@ -32,6 +35,7 @@ describe('SYSTEM_FRAMING', () => {
     expect(fixture).toContain('```mermaid\nflowchart TD');
     const { text, structured } = parseAnswerBlock(fixture);
     expect(structured?.entities.map((e) => e.kind)).toEqual(['product', 'product']);
+    expect(structured?.title).toBe('Osmo Pocket 3 vs Ace Pro 2 for a travel trip');
     expect(text).not.toContain('```answer');
     expect(text).toContain('```mermaid');
   });

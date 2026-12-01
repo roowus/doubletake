@@ -121,6 +121,13 @@ export type Claim = z.infer<typeof Claim>;
 
 /** Structured block every run returns alongside the Markdown answer (ADR 0014). */
 export const Answer = z.object({
+  /**
+   * A short title for the page, written by the brain from what it actually found (ADR 0037).
+   * The extractor's own title is the post's caption ("Jack | Zen UX Design on Instagram: …"),
+   * which describes the post rather than the answer. Optional so answers stored before this
+   * field existed still parse; the page falls back to the share's own title.
+   */
+  title: z.string().trim().min(1).max(120).optional(),
   summary: z.string(),
   category: Category.default('other'),
   entities: z.array(Entity).default([]),

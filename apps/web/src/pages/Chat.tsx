@@ -1,7 +1,8 @@
 import type { ChatDetail, Entity, Mode, RunDto, RunEvent } from '@doubletake/shared';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../api';
-import { AnswerSkeleton, Claims, isBareShare, SourcesReport, Turn } from '../components/Answer';
+import { AnswerSkeleton, isBareShare, Turn } from '../components/Answer';
+import { AnswerDrawers } from '../components/AnswerDrawers';
 import { ACTIVE, AnswerTabs } from '../components/AnswerTabs';
 import { ChatHeader } from '../components/ChatHeader';
 import { FollowUp } from '../components/FollowUp';
@@ -42,6 +43,7 @@ export function Chat({ id }: { id: string }) {
   const [err, setErr] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'tags' | 'collections' | 'task' | 'detail' | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   const loadEvents = (runId: string) => {
     api
@@ -81,10 +83,38 @@ export function Chat({ id }: { id: string }) {
 
   // A new turn scrolls into view; live run events do not (the Run tab has its own scroll).
   const msgCount = detail?.messages.length ?? 0;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on any new message
   useEffect(() => {
     if (msgCount > 1) bottom.current?.scrollIntoView({ block: 'end' });
   }, [msgCount]);
+
+  // An evidence mark in the prose points at `#claim-n`, which lives inside a closed drawer now.
+  // Opening one natively would scroll to nothing, so intercept the same-page link here: open the
+  // drawer, then find the row, then flash it. `:target` cannot follow the click because the id
+  // was not in the document when it happened.
+  useEffect(() => {
+    // On the document, not the page div: this effect runs on mount, and on mount the page is
+    // still the loading skeleton, so a ref to it would be null and the listener never attached.
+    // Claim ids only exist on an answer page and the handler checks that the row it found is
+    // inside this page, so it cannot act on another route's leftovers.
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#claim-"]');
+      if (!a) return;
+      const row = document.getElementById(a.hash.slice(1));
+      const page = pageRef.current;
+      if (!row || !page?.contains(row)) return;
+      e.preventDefault();
+      const drawer = row.closest('details');
+      if (drawer) drawer.open = true;
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      row.classList.remove('flash');
+      // Reflow so the animation restarts when the same mark is tapped twice.
+      void row.offsetWidth;
+      row.classList.add('flash');
+      history.replaceState(null, '', a.hash);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 
   if (err && !detail)
     return (
@@ -121,7 +151,6 @@ export function Chat({ id }: { id: string }) {
   const active = runs.filter((r) => ACTIVE.has(r.status));
   const lastAnswer = [...messages].reverse().find((m) => m.kind === 'answer')?.structured ?? null;
   const capped = runs.some((r) => r.status === 'capped') && active.length === 0;
-  const runOf = (runId: string | null | undefined) => runs.find((r) => r.id === runId);
   const liveRun = active[0];
   // The newest finished run speaks for the footer row; a live one takes precedence.
   const lastRun = liveRun ?? [...runs].filter((r) => r.finishedAt).at(-1) ?? runs.at(-1);
@@ -185,7 +214,7 @@ export function Chat({ id }: { id: string }) {
   ];
 
   return (
-    <div className="page narrow notebook" data-live={liveRun ? '' : undefined}>
+    <div className="page narrow notebook" ref={pageRef} data-live={liveRun ? '' : undefined}>
       <ChatHeader
         chat={chat}
         source={<SourceLine chat={chat} item={item} at={chat.createdAt} />}
@@ -245,8 +274,13 @@ export function Chat({ id }: { id: string }) {
         <div ref={bottom} />
       </div>
 
-      {lastAnswer && lastAnswer.claims.length > 0 && <Claims claims={lastAnswer.claims} />}
-      {lastAnswer && <SourcesReport claims={lastAnswer.claims} />}
+      {lastAnswer && (
+        <AnswerDrawers
+          claims={lastAnswer.claims}
+          extractions={extractions}
+          fallbackTitle={item.title ?? chat.title}
+        />
+      )}
 
       {chat.tags.length > 0 && (
         <ul className="chips chat-tags" aria-label="Tags">

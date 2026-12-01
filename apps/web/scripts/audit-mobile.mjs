@@ -89,6 +89,12 @@ for (const width of [390, 320]) {
             t ? ` "${t}"` : ''
           }`;
         };
+        // A `<details>` that is closed lays out its body at zero size, so a row only a
+        // disclosure reveals can hide a 30 px control or a clipped line from this audit
+        // entirely. The fixture page's drawers are all closed by design, so open every one
+        // before measuring, and restore them after.
+        const closed = [...document.querySelectorAll('details:not([open])')];
+        for (const d of closed) d.open = true;
         // WCAG 2.5.8 exempts a target "in a sentence, or in a block of text": a source host
         // inside a line of prose, or a 9.5 px claim mark, cannot be padded to 44 without
         // breaking the reading. The test is structural: the link shares a flow container with
@@ -168,6 +174,7 @@ for (const width of [390, 320]) {
             (deliberate ? out.truncated : out.clipped).push(label(el));
           }
         }
+        for (const d of closed) d.open = false;
         return out;
       });
 

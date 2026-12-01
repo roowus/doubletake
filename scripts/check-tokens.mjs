@@ -134,12 +134,18 @@ const tokenRanges = [paper, darkPref, ink];
 const COLOUR =
   /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[\d.]+\s*[, ]|\b(?:rgba?|hsla?)\(\s*(?:var\(|from\b)/gi;
 const cssLines = stripComments(css);
+// The ignore markers are themselves comments, and `stripComments` has just removed them. The
+// documented escape hatch therefore never worked in the stylesheet: a raw colour that could not
+// be a token (a mask reads alpha, so its opaque stop is `#000` in both themes) had no way to
+// pass. Read the markers off the unstripped lines; the colours stay read off the stripped ones,
+// so a literal quoted inside a comment still does not fire.
+const cssRaw = css.split('\n');
 cssLines.forEach((line, i) => {
   const lineNo = i + 1;
   if (tokenRanges.some((b) => lineNo >= b.startLine && lineNo <= b.endLine)) return;
   if (!COLOUR.test(line)) return;
   COLOUR.lastIndex = 0;
-  if (ignored(cssLines, i)) return;
+  if (ignored(cssRaw, i)) return;
   fail('RAW-COLOUR', `styles.css:${lineNo}`, line.trim().slice(0, 90));
 });
 

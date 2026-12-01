@@ -822,6 +822,14 @@ export class QueueWorker extends EventEmitter {
       }
       if (structured.tags.length) this.repo.setAutoTags(item.id, structured.tags);
       this.repo.updateItem(item.id, { category: structured.category });
+      // The page's title is the answer's own headline (ADR 0037). What the extractor found is
+      // the post's caption — "Jack | Zen UX Design on Instagram: 10 invisible UX details…" —
+      // which describes the post, not what the owner gets. The caption itself stays on the
+      // page above, under Original post. A library question keeps the question as its title.
+      if (r.kind === 'research' && item.channel !== 'library' && structured.title) {
+        const title = structured.title.trim().slice(0, 120);
+        if (title) this.repo.updateItem(item.id, { title });
+      }
     }
     this.repo.updateItem(item.id, { status: 'answered' });
 

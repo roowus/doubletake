@@ -2521,6 +2521,171 @@ button.danger.solid {
   color: var(--text-muted);
 }
 
+/* A block that may be wider than the column (a table, a code sample). The child scrolls; while
+   it does, the right edge fades and a "scroll →" hint says so, and the hint goes away at the end
+   so it never lies. `Wide` (components/Wide.tsx) toggles the three classes. */
+.wide {
+  position: relative;
+  min-width: 0;
+}
+/* Fade the content itself, not a gradient painted on top of it: the table's cells already fill
+   with `--bg`, so a transparent-to-`--bg` overlay was invisible on paper and only looked like a
+   plain cut-off column. A mask fades whatever is there, in either theme. The opaque stop is
+   black because a mask reads alpha, not colour; it is not a theme colour and cannot be one. */
+/* tokens-lint-ignore-start */
+.wide.more > :first-child {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+/* tokens-lint-ignore-end */
+.wide > :first-child:focus-visible {
+  outline-offset: -2px;
+}
+.wide-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 1ch;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  pointer-events: none;
+  /* The loop is the only motion here; the arrow nudges toward the data it is talking about. */
+  animation: wide-nudge 1.6s ease-in-out infinite;
+}
+.wide-hint .wide-arrow {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+}
+@keyframes wide-nudge {
+  0%,
+  55%,
+  to {
+    transform: translateX(0);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wide-hint {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] .wide-hint {
+  animation: none;
+}
+
+/* Why the reports are drawers now (ADR 0037): a finished answer is the prose. The claims and
+   the sources are evidence you consult, not something to scroll past on every page, and the
+   share's own caption and transcript are the same. Each is one row that says what is inside
+   and opens in place. A row's summary is the whole tap target, so it is 44 px tall with no
+   ring of its own. */
+.drawers {
+  margin-top: var(--space-4);
+}
+.drawer {
+  border-top: 1px solid var(--border);
+}
+.drawer:last-of-type {
+  border-bottom: 1px solid var(--border);
+}
+.drawer > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.drawer > summary::-webkit-details-marker {
+  display: none;
+}
+.drawer > summary:hover {
+  color: var(--text);
+}
+.drawer-tally {
+  margin-left: auto;
+  text-align: right;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-variant-caps: all-small-caps;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.drawer-chev {
+  flex: 0 0 auto;
+  color: var(--border-strong);
+}
+.drawer[open] > summary {
+  color: var(--text);
+}
+/* The chevron closes as the drawer opens. An animation, not a transition, because the motion
+   preference has to be able to switch it off and that gate reads animations only. */
+.drawer[open] > summary .drawer-chev {
+  animation: drawer-flip var(--dur) var(--ease) forwards;
+}
+@keyframes drawer-flip {
+  to {
+    transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] > summary .drawer-chev {
+    animation: none;
+    transform: rotate(180deg);
+  }
+}
+:root[data-motion="reduce"] .drawer[open] > summary .drawer-chev {
+  animation: none;
+  transform: rotate(180deg);
+}
+.drawer-body {
+  padding-bottom: var(--space-4);
+}
+/* Inside a drawer the report is already wearing the rule the drawer provides. */
+.drawer .report {
+  margin-top: 0;
+}
+.drawer .report-h {
+  display: none;
+}
+.orig-label {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.orig-label:first-child {
+  margin-top: 0;
+}
+.orig-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* The evidence reports: claims and sources printed under the answer (ADR 0034). They are the
    page's one signed element, so they are ruled like a table, not boxed like a card. */
 .report {
@@ -2603,8 +2768,10 @@ button.danger.solid {
   line-height: 1.45;
   color: var(--text-muted);
 }
-/* An evidence mark in the prose jumps to its claim; the row flashes so the eyes can find it. */
-.claim:target {
+/* An evidence mark in the prose jumps to its claim; the row flashes so the eyes can find it.
+   The page adds `.flash` itself (Chat.tsx): the row sits inside a closed drawer, so `:target`
+   would never fire on the click that opened that drawer. */
+.claim.flash {
   animation: claim-flash 1.6s var(--ease);
 }
 @keyframes claim-flash {
@@ -2617,12 +2784,12 @@ button.danger.solid {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .claim:target {
+  .claim.flash {
     animation: none;
     background: var(--accent-soft);
   }
 }
-:root[data-motion="reduce"] .claim:target {
+:root[data-motion="reduce"] .claim.flash {
   animation: none;
   background: var(--accent-soft);
 }
