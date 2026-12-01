@@ -512,14 +512,16 @@ button.small {
   font-size: var(--text-sm);
 }
 /* A `.small` button is visually light, but its tap area still has to clear 44 px on a phone.
-   The pseudo-element adds the ring without changing the painted height or the row's rhythm. */
+   The pseudo-element adds the ring without changing the painted height or the row's rhythm.
+   The offsets are 5 px, not 4: `inset` resolves against the *padding* box, so the 1 px border
+   each side eats 2 px of the ring and 4 px only reached 42.6 px on the device. */
 button.small {
   position: relative;
 }
 button.small::after {
   content: "";
   position: absolute;
-  inset: -4px 0;
+  inset: -5px 0;
 }
 button.block {
   width: 100%;
@@ -1764,11 +1766,12 @@ button.danger.solid {
   color: var(--text-muted);
 }
 /* Same 44 px tap floor as every other control, without enlarging the visible glyph: the button
-   sits in a card corner and a 44 px hit box drawn at that size would crowd the title. */
+   sits in a card corner and a 44 px hit box drawn at that size would crowd the title. 5 px, not
+   4, for the same border reason as `button.small` above. */
 .tile-wrap .tile-menu::after {
   content: "";
   position: absolute;
-  inset: -4px;
+  inset: -5px;
 }
 
 /* ---- Compose / forms ------------------------------------------------------ */
@@ -2031,7 +2034,9 @@ button.danger.solid {
 .chat-tags .tag::after {
   content: "";
   position: absolute;
-  inset: -9px 0;
+  /* 10 px, not 9: `inset` is measured from the padding box, so the chip's 1 px border each side
+     ate 2 px and the ring topped out at 42 on a device. */
+  inset: -10px 0;
 }
 .chat-tags .tag:hover {
   background: color-mix(in srgb, var(--accent-2) 10%, transparent);
@@ -3334,7 +3339,9 @@ details.card > summary + .md {
 .entity .foot a::after {
   content: "";
   position: absolute;
-  inset: -12px 0;
+  /* 14 px, not 12: a bare text link has no border, but the row's line box does, and 12 px only
+     reached 41 px on a device. */
+  inset: -14px 0;
 }
 .entity .foot time {
   flex: 0 0 auto;

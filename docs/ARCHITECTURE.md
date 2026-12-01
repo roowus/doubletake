@@ -366,7 +366,8 @@ bug in the suite, not a coincidence. Before the snapshots the same job runs
 `pnpm --filter @doubletake/web audit:mobile` (`apps/web/scripts/audit-mobile.mjs`): Chromium at
 320 and 390 wide in paper and ink over fourteen routes (seeded the same way, and it fails if a
 route's `--bg` is not the theme under test), failing on horizontal scroll, a control under
-40 px tall or 24 px wide, or text clipped with no ellipsis (deliberate ellipsis is a note). A
+40 px tall (44 px when the control draws its own tap ring) or 24 px wide, or text clipped with
+no ellipsis (deliberate ellipsis is a note). A
 control counts as 40 px if its own box, its wrapping row, or an absolutely-positioned `::before`
 / `::after` reaches that height, because an invisible pseudo-element is how this codebase gives
 a small glyph a tap ring without moving it (`.thing-save`, the tag chips, `button.small`). Two
@@ -374,7 +375,13 @@ cases are exempt: a disabled control cannot be tapped, and a link inside a sente
 under WCAG 2.5.8, detected by a non-empty text node beside the link in its parent or
 grandparent. The route list is the whole lesson: the first version visited eight routes, so the
 32 px save button on a chat and the 36 px overflow menu on collections sat on pages it never
-opened and it reported clean while they shipped. It
+opened and it reported clean while they shipped. The 44 px ring floor came from the device, not
+the gate: `inset` on an absolutely-positioned pseudo-element resolves against the *padding* box,
+so a 1 px border eats 2 px of every ring, and four rings (`.tile-menu`, `button.small`, the chat
+tag chips, `.entity .foot a`) topped out at 41 or 42 px while the old 40 px floor called them
+clean. A second bug hid the first: the pseudo box helper returned `0` on one branch and `{h,w}`
+on the other, so `Math.max` was `NaN` and the size test silently passed every element. The gate
+now throws on a non-finite measurement rather than falling through. It
 needs no Linux rendering, so it also catches a narrow-width break locally before a snapshot is
 re-recorded. Next comes `pnpm --filter @doubletake/web audit:radius`
 (`apps/web/scripts/audit-radius.mjs`): ten routes at 390 and 1280 in paper and ink, measuring

@@ -1,5 +1,6 @@
 // Mobile audit: at 390 and 320 wide, check (a) no horizontal scroll and (b) interactive
-// elements meet a 40 px minimum target. Both are hard failures. Deliberate truncation
+// elements meet a 40 px minimum target, or 44 px when the control draws its own tap ring.
+// Both are hard failures. Deliberate truncation
 // (`text-overflow: ellipsis`, i.e. .srow-value, .todo-row-hint, .brain-pick) is reported as a
 // note only — it is the intended design, not a layout break.
 import { spawn } from 'node:child_process';
@@ -128,7 +129,7 @@ for (const width of [390, 320]) {
           // pass in one place and fail the gate in another.
           const box = (which) => {
             const cs2 = getComputedStyle(el, which);
-            if (cs2.content === 'none') return 0;
+            if (cs2.content === 'none') return { h: 0, w: 0 };
             return {
               h: Number.parseFloat(cs2.height) || 0,
               w: Number.parseFloat(cs2.width) || 0,
@@ -136,12 +137,25 @@ for (const width of [390, 320]) {
           };
           const pb = box('::before');
           const pa = box('::after');
-          const eh = Math.max(pb ? pb.height : 0, pa ? pa.height : 0);
-          const ew = Math.max(pb ? pb.width : 0, pa ? pa.width : 0);
+          // Both branches must be numbers: an earlier version mixed `0` with `{h,w}`, so
+          // `Math.max` returned NaN, and the size test below silently passed everything. A gate
+          // that falls through on NaN is not evidence of anything, so this is spelled out.
+          const eh = Math.max(pb.h, pa.h);
+          const ew = Math.max(pb.w, pa.w);
+          if (!Number.isFinite(eh) || !Number.isFinite(ew))
+            throw new Error(`NaN target box for ${label(el)}`);
           const h = Math.max(r.height, rr.height, eh);
           const w = Math.max(r.width, rr.width, ew);
-          if (h < 40 - 0.5 || w < 24 - 0.5) {
-            out.small.push(`${label(el)} ${Math.round(w)}x${Math.round(h)}`);
+          // A control that drew a ring for itself is claiming the 44 px floor, so it is held to
+          // 44, not the default 40. `inset` resolves against the padding box, so a border eats
+          // 2 px of every ring: four controls sat at 41 or 42 px on a real phone while this gate
+          // called them clean against its 40 px floor. Anything without a ring is still measured
+          // against 40, to leave the existing scale alone.
+          // (The same NaN trap above meant this floor was never even consulted; fixing the
+          // arithmetic is what surfaced the four.)
+          const floor = eh > 0 ? 44 : 40;
+          if (h < floor - 0.5 || w < 24 - 0.5) {
+            out.small.push(`${label(el)} ${Math.round(w)}x${Math.round(h)} (floor ${floor})`);
           }
         }
         for (const el of document.querySelectorAll('h1, h2, h3, p, span, a, button, label, li')) {
